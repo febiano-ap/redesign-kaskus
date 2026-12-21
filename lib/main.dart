@@ -1,122 +1,166 @@
 import 'package:flutter/material.dart';
+import 'models/aturan.dart';
+import 'models/balasan.dart';
+import 'models/pengguna.dart';
+import 'models/subforum.dart';
+import 'models/thread.dart';
 
 void main() {
-  runApp(const MyApp());
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const RedesignKaskusApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class SeedDataKaskus {
+  static final Pengguna penggunaAktif = Member(
+    id: 'usr-01',
+    username: 'febiano_ap',
+    email: 'febiano@example.com',
+  );
 
-  // This widget is the root of your application.
+  static final List<Aturan> aturanUmum = [
+    Aturan(
+      nama: 'Etika Diskusi',
+      deskripsi: 'Dilarang spam, SARA, dan tautan berbahaya.',
+    ),
+  ];
+
+  // Referensi koleksi model (sesuaikan argumen konstruktor Subforum & ThreadDiskusi
+  // jika di file models/ kamu memakai nama parameter berbeda).
+  static final List<Balasan> balasanAwal = [
+    Balasan(
+      id: 'rep-01',
+      penulis: penggunaAktif,
+      isi: 'Struktur model sudah dipisah per file.',
+    ),
+  ];
+
+  static final List<Subforum> daftarSubforum = [
+    Subforum(
+      id: 'sf-lounge',
+      nama: 'The Lounge',
+      deskripsi: 'Obrolan santai dan berita harian.',
+      daftarAturan: aturanUmum,
+      daftarModerator: const [],
+      daftarThread: [
+        ThreadDiskusi(
+          id: 'thr-01',
+          judul: 'Diskusi Redesign Kaskus UAS PBO',
+          penulis: penggunaAktif,
+          subforumId: 'sf-lounge',
+          topik: 'Arsitektur OOP',
+        ),
+      ],
+    ),
+  ];
+}
+
+class RedesignKaskusApp extends StatefulWidget {
+  const RedesignKaskusApp({super.key});
+
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
-    );
-  }
+  State<RedesignKaskusApp> createState() => _RedesignKaskusAppState();
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
+class _RedesignKaskusAppState extends State<RedesignKaskusApp> {
+  ThemeMode _themeMode = ThemeMode.light;
 
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
+  void _toggleTheme() {
     setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
+      _themeMode =
+          _themeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
-    return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
+    return MaterialApp(
+      title: 'Redesign Kaskus',
+      debugShowCheckedModeBanner: false,
+      themeMode: _themeMode,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1A56DB)),
       ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF1A56DB),
+          brightness: Brightness.dark,
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+      home: HalamanUtama(
+        penggunaAktif: SeedDataKaskus.penggunaAktif,
+        daftarSubforum: SeedDataKaskus.daftarSubforum,
+        jumlahBalasanAwal: SeedDataKaskus.balasanAwal.length,
+        isDarkMode: _themeMode == ThemeMode.dark,
+        onToggleTheme: _toggleTheme,
       ),
+    );
+  }
+}
+
+class HalamanUtama extends StatefulWidget {
+  final Pengguna penggunaAktif;
+  final List<Subforum> daftarSubforum;
+  final int jumlahBalasanAwal;
+  final bool isDarkMode;
+  final VoidCallback onToggleTheme;
+
+  const HalamanUtama({
+    super.key,
+    required this.penggunaAktif,
+    required this.daftarSubforum,
+    required this.jumlahBalasanAwal,
+    required this.isDarkMode,
+    required this.onToggleTheme,
+  });
+
+  @override
+  State<HalamanUtama> createState() => _HalamanUtamaState();
+}
+
+class _HalamanUtamaState extends State<HalamanUtama> {
+  int _indeksTab = 0;
+
+  @override
+Widget build(BuildContext context) {
+  final List<Widget> halaman = [
+    const Center(child: Text('Halaman Subforum (belum terhubung)')),
+    Center(child: Text('Profil: ${widget.penggunaAktif.username}')),
+  ];
+
+    return Scaffold(
+      body: IndexedStack(index: _indeksTab, children: halaman),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _indeksTab,
+        onDestinationSelected: (int i) => setState(() => _indeksTab = i),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.forum_outlined),
+            selectedIcon: Icon(Icons.forum),
+            label: 'Subforum',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Profil',
+          ),
+        ],
+      ),
+      persistentFooterButtons: [
+        TextButton.icon(
+          onPressed: widget.onToggleTheme,
+          icon: Icon(
+            widget.isDarkMode ? Icons.light_mode : Icons.dark_mode,
+            size: 18,
+          ),
+          label: Text(widget.isDarkMode ? 'Light' : 'Dark'),
+        ),
+        Text(
+          '${widget.daftarSubforum.length} subforum · ${widget.jumlahBalasanAwal} balasan',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
     );
   }
 }
