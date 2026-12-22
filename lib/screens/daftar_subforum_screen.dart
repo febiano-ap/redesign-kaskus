@@ -35,10 +35,8 @@ class _DaftarSubforumScreenState extends State<DaftarSubforumScreen> {
   Future<void> _bukaSubforum(Subforum subforum) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => DaftarThreadScreen(
-          service: widget.service,
-          subforum: subforum,
-        ),
+        builder: (_) =>
+            DaftarThreadScreen(service: widget.service, subforum: subforum),
       ),
     );
     if (mounted) setState(() {});
@@ -79,23 +77,28 @@ class _DaftarSubforumScreenState extends State<DaftarSubforumScreen> {
               itemCount: daftar.length,
               itemBuilder: (context, i) {
                 final s = daftar[i];
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Material(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: warnaGaris),
-                  ),
-                  child: ListTile(
-                    onTap: () => _bukaSubforum(s),
-                    leading: const Icon(Icons.forum_outlined, color: warnaTinta),
-                    title: Text(
-                      s.nama,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    clipBehavior: Clip.antiAlias,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: const BorderSide(color: warnaGaris),
                     ),
-                    subtitle: Text(s.deskripsi),
-                    trailing: Text('${s.jumlahThread} thread'),
+                    child: ListTile(
+                      onTap: () => _bukaSubforum(s),
+                      leading: const Icon(
+                        Icons.forum_outlined,
+                        color: warnaTinta,
+                      ),
+                      title: Text(
+                        s.nama,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(s.deskripsi),
+                      trailing: Text('${s.jumlahThread} thread'),
+                    ),
                   ),
                 );
               },

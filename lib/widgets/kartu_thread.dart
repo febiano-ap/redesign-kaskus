@@ -22,32 +22,36 @@ class KartuThread extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
+    // Material dipakai (bukan Container berwarna) supaya ListTile punya
+    // permukaan sendiri untuk warna latar dan efek sentuh.
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: warnaGaris),
-      ),
-      child: ListTile(
-        onTap: onTap,
-        leading: Icon(_ikon(), color: warnaTinta),
-        title: Text(
-          thread.judul,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontWeight: FontWeight.w600),
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: warnaGaris),
         ),
-        // Ringkasan dibuat oleh tiap jenis thread (polymorphism).
-        subtitle: Text(thread.tampilkanRingkasan()),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.chat_bubble_outline, size: 16),
-            const SizedBox(width: 4),
-            Text('${thread.jumlahBalasan}'),
-          ],
+        child: ListTile(
+          onTap: onTap,
+          leading: Icon(_ikon(), color: warnaTinta),
+          title: Text(
+            thread.judul,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          // Ringkasan dibuat oleh tiap jenis thread (polymorphism).
+          subtitle: Text(thread.tampilkanRingkasan()),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.chat_bubble_outline, size: 16),
+              const SizedBox(width: 4),
+              Text('${thread.jumlahBalasan}'),
+            ],
+          ),
         ),
       ),
     );

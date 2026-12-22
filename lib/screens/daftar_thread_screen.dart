@@ -55,32 +55,36 @@ class _DaftarThreadScreenState extends State<DaftarThreadScreen> {
 
   Widget _blokAturan() {
     final aturan = widget.subforum.daftarAturan;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
+    // Material (bukan Container berwarna) supaya ListTile di dalamnya
+    // punya permukaan sendiri untuk warna latar dan efek sentuh.
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: warnaGaris),
-      ),
-      child: ExpansionTile(
-        shape: const Border(),
-        collapsedShape: const Border(),
-        title: Text(
-          'Aturan subforum (${aturan.length})',
-          style: const TextStyle(fontWeight: FontWeight.w600),
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: warnaGaris),
         ),
-        children: [
-          for (final a in aturan)
-            ListTile(
-              dense: true,
-              title: Text(a.nama),
-              subtitle: Text(a.deskripsi),
-              trailing: a.wajibVerifikasi
-                  ? const Icon(Icons.verified_outlined)
-                  : null,
-            ),
-        ],
+        child: ExpansionTile(
+          shape: const Border(),
+          collapsedShape: const Border(),
+          title: Text(
+            'Aturan subforum (${aturan.length})',
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          children: [
+            for (final a in aturan)
+              ListTile(
+                dense: true,
+                title: Text(a.nama),
+                subtitle: Text(a.deskripsi),
+                trailing: a.wajibVerifikasi
+                    ? const Icon(Icons.verified_outlined)
+                    : null,
+              ),
+          ],
+        ),
       ),
     );
   }
