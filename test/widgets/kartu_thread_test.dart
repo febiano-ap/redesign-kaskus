@@ -12,14 +12,14 @@ import 'package:redesign_kaskus/widgets/kartu_thread.dart';
 import '../bantu_uji.dart';
 
 void main() {
-  final budi = Member(id: 'u1', username: 'budi', email: 'budi@contoh.com');
+  final febiano = Member(id: 'u1', username: 'febiano', email: 'febiano@example.com');
 
   testWidgets('thread jual beli menampilkan harga dan ikon jual beli',
       (tester) async {
     final thread = ThreadJualBeli(
       id: 't1',
       judul: 'Jual kamera',
-      penulis: budi,
+      penulis: febiano,
       subforumId: 's1',
       harga: 1500000,
       lokasi: 'Tegal',
@@ -37,7 +37,7 @@ void main() {
     final thread = ThreadDiskusi(
       id: 't2',
       judul: 'Ngobrol santai',
-      penulis: budi,
+      penulis: febiano,
       subforumId: 's1',
       topik: 'Umum',
     );
@@ -53,7 +53,7 @@ void main() {
     final thread = ThreadVideo(
       id: 't3',
       judul: 'Tutorial',
-      penulis: budi,
+      penulis: febiano,
       subforumId: 's1',
       urlVideo: 'https://contoh.com/v',
       durasiDetik: 125,
@@ -69,12 +69,12 @@ void main() {
     final thread = ThreadDiskusi(
       id: 't4',
       judul: 'Rame',
-      penulis: budi,
+      penulis: febiano,
       subforumId: 's1',
       topik: 'Umum',
     );
-    thread.tambahBalasan(Balasan(id: 'b1', penulis: budi, isi: 'satu'));
-    thread.tambahBalasan(Balasan(id: 'b2', penulis: budi, isi: 'dua'));
+    thread.tambahBalasan(Balasan(id: 'b1', penulis: febiano, isi: 'satu'));
+    thread.tambahBalasan(Balasan(id: 'b2', penulis: febiano, isi: 'dua'));
 
     await tester.pumpWidget(bungkusWidget(KartuThread(thread: thread)));
 
@@ -86,7 +86,7 @@ void main() {
     final thread = ThreadDiskusi(
       id: 't5',
       judul: 'Tekan aku',
-      penulis: budi,
+      penulis: febiano,
       subforumId: 's1',
       topik: 'Umum',
     );

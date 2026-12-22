@@ -10,8 +10,8 @@ import 'package:redesign_kaskus/widgets/kartu_balasan.dart';
 import '../bantu_uji.dart';
 
 void main() {
-  final budi = Member(id: 'u1', username: 'budi', email: 'budi@contoh.com');
-  final siti = MemberPlus(id: 'u2', username: 'siti', email: 'siti@contoh.com');
+  final febiano = Member(id: 'u1', username: 'febiano', email: 'febiano@example.com');
+  final siti = MemberPlus(id: 'u2', username: 'siti', email: 'siti@example.com');
 
   testWidgets('menampilkan penulis, peran, isi, dan jumlah cendol',
       (tester) async {
@@ -34,7 +34,7 @@ void main() {
     final asli = Balasan(id: 'b1', penulis: siti, isi: 'halo semua');
     final balasan = Balasan(
       id: 'b2',
-      penulis: budi,
+      penulis: febiano,
       isi: 'setuju',
       balasanDikutip: asli,
     );
