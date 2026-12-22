@@ -21,10 +21,10 @@ class DataContoh {
   DataContoh._();
 
   static DataForum buat() {
-    final budi = Member(
+    final Febiano = Member(
       id: 'u1',
-      username: 'budi_santoso',
-      email: 'budi@contoh.com',
+      username: 'Febiano',
+      email: 'febiano@example.com',
       reputasiAwal: 12,
     );
     final siti = MemberPlus(
@@ -86,7 +86,7 @@ class DataContoh {
     final t1 = ThreadDiskusi(
       id: 't1',
       judul: 'Forum apa yang masih kalian pakai?',
-      penulis: budi,
+      penulis: Febiano,
       subforumId: 'obrolan',
       topik: 'Teknologi',
       waktuBuat: DateTime(2026, 12, 18, 9, 30),
@@ -100,7 +100,7 @@ class DataContoh {
     );
     final b2 = Balasan(
       id: 'b2',
-      penulis: budi,
+      penulis: Febiano,
       isi: 'Sama, tapi tampilannya terasa jadul.',
       waktu: DateTime(2026, 12, 18, 10, 20),
       balasanDikutip: b1,
@@ -122,14 +122,14 @@ class DataContoh {
     );
     t2.tambahBalasan(Balasan(
       id: 'b3',
-      penulis: budi,
+      penulis: Febiano,
       isi: 'Masih ada? Bisa COD?',
       waktu: DateTime(2026, 12, 19, 15, 10),
     ));
     final t3 = ThreadJualBeli(
       id: 't3',
       judul: 'Keyboard mekanik baru segel',
-      penulis: budi,
+      penulis: Febiano,
       subforumId: 'fjb',
       harga: 650000,
       lokasi: 'Semarang',
@@ -151,7 +151,7 @@ class DataContoh {
     video.tambahThread(t4);
 
     return DataForum(
-      pengguna: [budi, siti, mod, admin],
+      pengguna: [Febiano, siti, mod, admin],
       subforum: [obrolan, fjb, video],
     );
   }
