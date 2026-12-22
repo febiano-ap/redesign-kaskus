@@ -27,8 +27,8 @@ class Balasan {
     DateTime? waktu,
     this.balasanDikutip,
     int jumlahCendol = 0,
-  })  : waktu = waktu ?? DateTime.now(),
-        _jumlahCendol = jumlahCendol < 0 ? 0 : jumlahCendol;
+  }) : waktu = waktu ?? DateTime.now(),
+       _jumlahCendol = jumlahCendol < 0 ? 0 : jumlahCendol;
 
   int get jumlahCendol => _jumlahCendol;
 
@@ -45,8 +45,9 @@ class Balasan {
   String ringkasan([int maks = 60]) {
     final teks = isi.length <= maks ? isi : '${isi.substring(0, maks)}...';
     final kutipan = balasanDikutip;
-    final info =
-        kutipan == null ? '' : ' (mengutip ${kutipan.penulis.username})';
+    final info = kutipan == null
+        ? ''
+        : ' (mengutip ${kutipan.penulis.username})';
     return '${penulis.username}: $teks$info';
   }
 

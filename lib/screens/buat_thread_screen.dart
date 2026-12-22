@@ -72,29 +72,29 @@ class _BuatThreadScreenState extends State<BuatThreadScreen> {
 
     final Thread thread = switch (_jenis) {
       _Jenis.diskusi => ThreadDiskusi(
-          id: id,
-          judul: judul,
-          penulis: penulis,
-          subforumId: subforumId,
-          topik: _topikC.text.trim(),
-        ),
+        id: id,
+        judul: judul,
+        penulis: penulis,
+        subforumId: subforumId,
+        topik: _topikC.text.trim(),
+      ),
       _Jenis.jualBeli => ThreadJualBeli(
-          id: id,
-          judul: judul,
-          penulis: penulis,
-          subforumId: subforumId,
-          harga: int.parse(_hargaC.text.trim()),
-          lokasi: _lokasiC.text.trim(),
-          kondisi: _kondisi,
-        ),
+        id: id,
+        judul: judul,
+        penulis: penulis,
+        subforumId: subforumId,
+        harga: int.parse(_hargaC.text.trim()),
+        lokasi: _lokasiC.text.trim(),
+        kondisi: _kondisi,
+      ),
       _Jenis.video => ThreadVideo(
-          id: id,
-          judul: judul,
-          penulis: penulis,
-          subforumId: subforumId,
-          urlVideo: _urlC.text.trim(),
-          durasiDetik: int.parse(_durasiC.text.trim()),
-        ),
+        id: id,
+        judul: judul,
+        penulis: penulis,
+        subforumId: subforumId,
+        urlVideo: _urlC.text.trim(),
+        durasiDetik: int.parse(_durasiC.text.trim()),
+      ),
     };
 
     service.tambahThread(widget.subforum, thread, isiAwal: _isiC.text);
@@ -160,8 +160,7 @@ class _BuatThreadScreenState extends State<BuatThreadScreen> {
                 tipe: TextInputType.number,
                 validator: (v) => _angka('Harga', v),
               ),
-              _kolom(_lokasiC, 'Lokasi',
-                  validator: (v) => _wajib('Lokasi', v)),
+              _kolom(_lokasiC, 'Lokasi', validator: (v) => _wajib('Lokasi', v)),
               const Text(
                 'Kondisi barang',
                 style: TextStyle(fontWeight: FontWeight.w600),
@@ -182,8 +181,11 @@ class _BuatThreadScreenState extends State<BuatThreadScreen> {
               const SizedBox(height: 16),
             ],
             if (_jenis == _Jenis.video) ...[
-              _kolom(_urlC, 'URL video',
-                  validator: (v) => _wajib('URL video', v)),
+              _kolom(
+                _urlC,
+                'URL video',
+                validator: (v) => _wajib('URL video', v),
+              ),
               _kolom(
                 _durasiC,
                 'Durasi (detik)',

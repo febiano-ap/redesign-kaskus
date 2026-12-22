@@ -120,12 +120,14 @@ class DataContoh {
       kondisi: KondisiBarang.bekas,
       waktuBuat: DateTime(2026, 12, 19, 14, 0),
     );
-    t2.tambahBalasan(Balasan(
-      id: 'b3',
-      penulis: Febiano,
-      isi: 'Masih ada? Bisa COD?',
-      waktu: DateTime(2026, 12, 19, 15, 10),
-    ));
+    t2.tambahBalasan(
+      Balasan(
+        id: 'b3',
+        penulis: Febiano,
+        isi: 'Masih ada? Bisa COD?',
+        waktu: DateTime(2026, 12, 19, 15, 10),
+      ),
+    );
     final t3 = ThreadJualBeli(
       id: 't3',
       judul: 'Keyboard mekanik baru segel',

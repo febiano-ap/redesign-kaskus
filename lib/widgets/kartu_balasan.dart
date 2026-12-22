@@ -58,7 +58,10 @@ class KartuBalasan extends StatelessWidget {
                     ),
                     Text(
                       formatWaktu(balasan.waktu),
-                      style: const TextStyle(fontSize: 12, color: Colors.black54),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.black54,
+                      ),
                     ),
                   ],
                 ),

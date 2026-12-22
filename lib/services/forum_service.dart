@@ -21,10 +21,10 @@ class ForumService {
     required List<Pengguna> pengguna,
     required List<Subforum> subforum,
     Pengguna? penggunaAktif,
-  })  : assert(pengguna.isNotEmpty, 'minimal ada satu pengguna'),
-        _daftarPengguna = List<Pengguna>.of(pengguna),
-        _daftarSubforum = List<Subforum>.of(subforum),
-        _penggunaAktif = penggunaAktif ?? pengguna.first;
+  }) : assert(pengguna.isNotEmpty, 'minimal ada satu pengguna'),
+       _daftarPengguna = List<Pengguna>.of(pengguna),
+       _daftarSubforum = List<Subforum>.of(subforum),
+       _penggunaAktif = penggunaAktif ?? pengguna.first;
 
   /// Layanan berisi data contoh.
   factory ForumService.contoh() {
@@ -99,7 +99,8 @@ class ForumService {
 
   /// Apakah tombol hapus perlu ditampilkan untuk pengguna aktif.
   bool bisaMencobaHapus(Thread thread) =>
-      _penggunaAktif.bisaHapusThread() || thread.penulis.id == _penggunaAktif.id;
+      _penggunaAktif.bisaHapusThread() ||
+      thread.penulis.id == _penggunaAktif.id;
 
   /// Menghapus thread. Mengembalikan null jika berhasil, atau pesan jika gagal.
   String? hapusThread(Subforum subforum, Thread thread) {

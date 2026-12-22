@@ -117,9 +117,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
   }
 
   Widget _infoModerator(Moderator m) {
-    final daftar = m.subforumDiampu.isEmpty
-        ? '-'
-        : m.subforumDiampu.join(', ');
+    final daftar = m.subforumDiampu.isEmpty ? '-' : m.subforumDiampu.join(', ');
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),

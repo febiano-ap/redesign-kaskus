@@ -207,7 +207,10 @@ class _DetailThreadScreenState extends State<DetailThreadScreen> {
                     LencanaPeran(pengguna: thread.penulis),
                     Text(
                       formatWaktu(thread.waktuBuat),
-                      style: const TextStyle(fontSize: 12, color: Colors.black54),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.black54,
+                      ),
                     ),
                   ],
                 ),

@@ -117,7 +117,7 @@ class ThreadJualBeli extends Thread {
   }) : assert(harga >= 0, 'harga tidak boleh negatif');
 
   @override
-  String ringkasanSingkat() => 
+  String ringkasanSingkat() =>
       '${_formatRupiah(harga)} • $lokasi • ${kondisi.label}';
 
   @override

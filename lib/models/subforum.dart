@@ -28,9 +28,9 @@ class Subforum {
     List<Aturan> daftarAturan = const [],
     List<Moderator> daftarModerator = const [],
     List<Thread> daftarThread = const [],
-  })  : _daftarAturan = List<Aturan>.of(daftarAturan),
-        _daftarModerator = List<Moderator>.of(daftarModerator),
-        _daftarThread = List<Thread>.of(daftarThread);
+  }) : _daftarAturan = List<Aturan>.of(daftarAturan),
+       _daftarModerator = List<Moderator>.of(daftarModerator),
+       _daftarThread = List<Thread>.of(daftarThread);
 
   // Getter hanya-baca supaya daftar tidak diubah dari luar class.
   List<Aturan> get daftarAturan => List.unmodifiable(_daftarAturan);

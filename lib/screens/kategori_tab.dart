@@ -15,11 +15,11 @@ class KategoriTab extends StatelessWidget {
   });
 
   IconData _ikon(String id) => switch (id) {
-        'obrolan' => Icons.forum_outlined,
-        'fjb' => Icons.storefront_outlined,
-        'video' => Icons.play_circle_outline,
-        _ => Icons.topic_outlined,
-      };
+    'obrolan' => Icons.forum_outlined,
+    'fjb' => Icons.storefront_outlined,
+    'video' => Icons.play_circle_outline,
+    _ => Icons.topic_outlined,
+  };
 
   @override
   Widget build(BuildContext context) {
