@@ -1,3 +1,7 @@
+// ============================================================
+// FILE: lib/models/aturan.dart
+// ============================================================
+
 /// Aturan yang berlaku di sebuah subforum.
 /// Aturan dibuat oleh moderator dan bisa berbeda untuk tiap subforum.
 class Aturan {
