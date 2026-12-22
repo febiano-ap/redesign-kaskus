@@ -1,0 +1,109 @@
+// ============================================================
+// FILE: lib/services/forum_service.dart
+// ============================================================
+
+import '../models/balasan.dart';
+import '../models/pengguna.dart';
+import '../models/subforum.dart';
+import '../models/thread.dart';
+import 'data_contoh.dart';
+
+/// Pengelola data forum di memori.
+/// Semua halaman memakai class ini, jadi nanti bisa diganti dengan versi
+/// Firebase tanpa mengubah tampilan.
+class ForumService {
+  final List<Pengguna> _daftarPengguna;
+  final List<Subforum> _daftarSubforum;
+  Pengguna _penggunaAktif;
+  int _urutanId = 100;
+
+  ForumService({
+    required List<Pengguna> pengguna,
+    required List<Subforum> subforum,
+    Pengguna? penggunaAktif,
+  })  : assert(pengguna.isNotEmpty, 'minimal ada satu pengguna'),
+        _daftarPengguna = List<Pengguna>.of(pengguna),
+        _daftarSubforum = List<Subforum>.of(subforum),
+        _penggunaAktif = penggunaAktif ?? pengguna.first;
+
+  /// Layanan berisi data contoh.
+  factory ForumService.contoh() {
+    final data = DataContoh.buat();
+    return ForumService(pengguna: data.pengguna, subforum: data.subforum);
+  }
+
+  List<Pengguna> get daftarPengguna => List.unmodifiable(_daftarPengguna);
+  List<Subforum> get daftarSubforum => List.unmodifiable(_daftarSubforum);
+
+  /// Pengguna yang sedang "masuk" di aplikasi.
+  Pengguna get penggunaAktif => _penggunaAktif;
+
+  /// Berpindah pengguna (dipakai untuk mendemokan perbedaan peran).
+  void gantiPengguna(Pengguna pengguna) {
+    if (!_daftarPengguna.contains(pengguna)) {
+      throw ArgumentError('Pengguna tidak terdaftar');
+    }
+    _penggunaAktif = pengguna;
+  }
+
+  Subforum? cariSubforum(String id) {
+    for (final s in _daftarSubforum) {
+      if (s.id == id) return s;
+    }
+    return null;
+  }
+
+  /// Membuat id unik untuk objek baru, contoh t-100.
+  String idBaru(String awalan) => '$awalan-${_urutanId++}';
+
+  /// Menambah thread ke subforum. [isiAwal] menjadi balasan pertama.
+  void tambahThread(Subforum subforum, Thread thread, {String? isiAwal}) {
+    subforum.tambahThread(thread);
+    final teks = (isiAwal ?? '').trim();
+    if (teks.isNotEmpty) {
+      thread.tambahBalasan(
+        Balasan(id: idBaru('b'), penulis: thread.penulis, isi: teks),
+      );
+    }
+  }
+
+  /// Mengirim balasan sebagai pengguna aktif.
+  /// Mengembalikan null jika isinya kosong.
+  Balasan? kirimBalasan(Thread thread, String isi, {Balasan? dikutip}) {
+    final teks = isi.trim();
+    if (teks.isEmpty) return null;
+    final balasan = Balasan(
+      id: idBaru('b'),
+      penulis: _penggunaAktif,
+      isi: teks,
+      balasanDikutip: dikutip,
+    );
+    thread.tambahBalasan(balasan);
+    return balasan;
+  }
+
+  /// Memberi cendol ke sebuah balasan.
+  /// Mengembalikan null jika berhasil, atau pesan alasan jika gagal.
+  /// Catatan: kuota harian hanya diterapkan ke Member Plus (sesuai model).
+  String? beriCendol(Balasan balasan) {
+    final pemberi = _penggunaAktif;
+    if (balasan.penulis.id == pemberi.id) {
+      return 'Tidak bisa memberi cendol ke balasan sendiri.';
+    }
+    if (pemberi is MemberPlus && !pemberi.pakaiKuotaCendol()) {
+      return 'Kuota cendol harian habis.';
+    }
+    balasan.beriCendol();
+    return null;
+  }
+
+  /// Apakah tombol hapus perlu ditampilkan untuk pengguna aktif.
+  bool bisaMencobaHapus(Thread thread) =>
+      _penggunaAktif.bisaHapusThread() || thread.penulis.id == _penggunaAktif.id;
+
+  /// Menghapus thread. Mengembalikan null jika berhasil, atau pesan jika gagal.
+  String? hapusThread(Subforum subforum, Thread thread) {
+    final berhasil = subforum.hapusThread(thread.id, _penggunaAktif);
+    return berhasil ? null : 'Kamu tidak berwenang menghapus thread ini.';
+  }
+}
