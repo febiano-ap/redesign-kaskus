@@ -10,7 +10,7 @@ import 'package:redesign_kaskus/services/forum_service.dart';
 import '../bantu_uji.dart';
 
 void main() {
-  testWidgets('menampilkan pengguna aktif dan semua subforum', (tester) async {
+  testWidgets('tab Kategori menampilkan semua subforum', (tester) async {
     layarBesar(tester);
     final service = ForumService.contoh();
 
@@ -19,10 +19,8 @@ void main() {
     );
 
     expect(find.text('Kaskus Redesign'), findsOneWidget);
-    expect(
-      find.text('Masuk sebagai ${service.penggunaAktif.username}'),
-      findsOneWidget,
-    );
+    await tester.tap(find.text('Kategori'));
+    await tester.pumpAndSettle();
     for (final subforum in service.daftarSubforum) {
       expect(find.text(subforum.nama), findsOneWidget);
     }
@@ -35,23 +33,25 @@ void main() {
     await tester.pumpWidget(
       bungkusLayar(DaftarSubforumScreen(service: d.service)),
     );
+    await tester.tap(find.text('Kategori'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Jual Beli'));
     await tester.pumpAndSettle();
 
     expect(find.text('Jual kamera bekas'), findsOneWidget);
   });
 
-  testWidgets('ikon profil membuka halaman profil', (tester) async {
+  testWidgets('tab Profil membuka halaman profil', (tester) async {
     layarBesar(tester);
     final d = DataUji();
 
     await tester.pumpWidget(
       bungkusLayar(DaftarSubforumScreen(service: d.service)),
     );
-    await tester.tap(find.byTooltip('Profil'));
+    await tester.tap(find.text('Profil'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Profil'), findsOneWidget);
+    expect(find.text('Profil'), findsNWidgets(2));
     expect(find.text('budi@contoh.com'), findsOneWidget);
   });
 
@@ -63,6 +63,8 @@ void main() {
     await tester.pumpWidget(
       bungkusLayar(DaftarSubforumScreen(service: d.service)),
     );
+    await tester.tap(find.text('Kategori'));
+    await tester.pumpAndSettle();
     expect(find.text('1 thread'), findsOneWidget);
 
     await tester.tap(find.text('Jual Beli'));

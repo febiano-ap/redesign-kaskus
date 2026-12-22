@@ -43,7 +43,7 @@ class KartuThread extends StatelessWidget {
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           // Ringkasan dibuat oleh tiap jenis thread (polymorphism).
-          subtitle: Text(thread.tampilkanRingkasan()),
+          subtitle: Text(thread.ringkasanSingkat()),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [

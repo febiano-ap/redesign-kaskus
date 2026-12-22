@@ -1,18 +1,13 @@
-// ============================================================
-// FILE: lib/screens/daftar_subforum_screen.dart
-// ============================================================
-
 import 'package:flutter/material.dart';
 
-import '../models/subforum.dart';
 import '../services/forum_service.dart';
-import '../tema.dart';
-import '../widgets/avatar_pengguna.dart';
-import '../widgets/lencana_peran.dart';
+import 'beranda_tab.dart';
 import 'daftar_thread_screen.dart';
+import 'detail_thread_screen.dart';
+import 'kategori_tab.dart';
 import 'profil_screen.dart';
 
-/// Halaman awal: daftar semua subforum.
+/// Halaman awal dengan navigasi bawah: Beranda, Kategori, Profil.
 class DaftarSubforumScreen extends StatefulWidget {
   final ForumService service;
 
@@ -23,86 +18,52 @@ class DaftarSubforumScreen extends StatefulWidget {
 }
 
 class _DaftarSubforumScreenState extends State<DaftarSubforumScreen> {
-  Future<void> _bukaProfil() async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => ProfilScreen(service: widget.service),
-      ),
-    );
-    if (mounted) setState(() {});
-  }
+  int _tab = 0;
 
-  Future<void> _bukaSubforum(Subforum subforum) async {
+  /// Membuka halaman, lalu menyegarkan data saat kembali.
+  Future<void> _buka(Widget halaman) async {
     await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            DaftarThreadScreen(service: widget.service, subforum: subforum),
-      ),
+      MaterialPageRoute<void>(builder: (_) => halaman),
     );
     if (mounted) setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
-    final aktif = widget.service.penggunaAktif;
-    final daftar = widget.service.daftarSubforum;
+    final service = widget.service;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Kaskus Redesign'),
-        actions: [
-          IconButton(
-            tooltip: 'Profil',
-            icon: const Icon(Icons.account_circle_outlined),
-            onPressed: _bukaProfil,
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: Row(
-              children: [
-                AvatarPengguna(pengguna: aktif),
-                const SizedBox(width: 12),
-                Expanded(child: Text('Masuk sebagai ${aktif.username}')),
-                LencanaPeran(pengguna: aktif),
-              ],
+      // Tab Profil sudah punya AppBar sendiri.
+      appBar: _tab == 2 ? null : AppBar(title: const Text('Kaskus Redesign')),
+      body: switch (_tab) {
+        0 => BerandaTab(
+            daftarSubforum: service.daftarSubforum,
+            onBuka: (s, t) => _buka(
+              DetailThreadScreen(service: service, subforum: s, thread: t),
             ),
           ),
-          Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: daftar.length,
-              itemBuilder: (context, i) {
-                final s = daftar[i];
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Material(
-                    color: Colors.white,
-                    clipBehavior: Clip.antiAlias,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      side: const BorderSide(color: warnaGaris),
-                    ),
-                    child: ListTile(
-                      onTap: () => _bukaSubforum(s),
-                      leading: const Icon(
-                        Icons.forum_outlined,
-                        color: warnaTinta,
-                      ),
-                      title: Text(
-                        s.nama,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      subtitle: Text(s.deskripsi),
-                      trailing: Text('${s.jumlahThread} thread'),
-                    ),
-                  ),
-                );
-              },
-            ),
+        1 => KategoriTab(
+            daftarSubforum: service.daftarSubforum,
+            onBuka: (s) =>
+                _buka(DaftarThreadScreen(service: service, subforum: s)),
+          ),
+        _ => ProfilScreen(service: service),
+      },
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _tab,
+        onDestinationSelected: (i) => setState(() => _tab = i),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            label: 'Beranda',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.grid_view_outlined),
+            label: 'Kategori',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            label: 'Profil',
           ),
         ],
       ),

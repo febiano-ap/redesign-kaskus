@@ -16,6 +16,14 @@ ThemeData buatTema() {
     useMaterial3: true,
     colorSchemeSeed: warnaTinta,
     scaffoldBackgroundColor: warnaLatar,
+    navigationBarTheme: const NavigationBarThemeData(
+      backgroundColor: Colors.white,
+      indicatorColor: warnaAksen,
+    ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: warnaAksen,
+      foregroundColor: warnaTinta,
+    ),
     appBarTheme: const AppBarTheme(
       backgroundColor: warnaLatar,
       foregroundColor: warnaTinta,

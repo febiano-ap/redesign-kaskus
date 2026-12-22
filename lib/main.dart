@@ -25,6 +25,11 @@ class KaskusApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Redesign Kaskus',
       theme: buatTema(),
+      // Semua halaman, dialog, dan bottom sheet dibatasi lebarnya di sini.
+      builder: (context, child) => ColoredBox(
+        color: warnaGaris,
+        child: Center(child: SizedBox(width: 420, child: child)),
+      ),
       home: DaftarSubforumScreen(service: service),
     );
   }

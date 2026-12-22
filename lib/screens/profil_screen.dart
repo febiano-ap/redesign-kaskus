@@ -29,6 +29,38 @@ class _ProfilScreenState extends State<ProfilScreen> {
     );
   }
 
+  /// Bottom sheet untuk berpindah pengguna (demo peran).
+  Future<void> _pilihPengguna() async {
+    final service = widget.service;
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            const ListTile(title: Text('Ganti pengguna (untuk demo peran)')),
+            for (final p in service.daftarPengguna)
+              ListTile(
+                selected: p.id == service.penggunaAktif.id,
+                leading: AvatarPengguna(pengguna: p, radius: 16),
+                title: Text(p.username),
+                subtitle: Text(p.labelPeran()),
+                trailing: p.id == service.penggunaAktif.id
+                    ? const Icon(Icons.check_circle)
+                    : null,
+                onTap: () {
+                  service.gantiPengguna(p);
+                  Navigator.of(sheet).pop();
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
   Widget _kartuProfil(Pengguna p) {
     return Container(
       width: double.infinity,
@@ -102,7 +134,16 @@ class _ProfilScreenState extends State<ProfilScreen> {
     final aktif = service.penggunaAktif;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profil')),
+      appBar: AppBar(
+        title: const Text('Profil'),
+        actions: [
+          IconButton(
+            tooltip: 'Ganti pengguna',
+            icon: const Icon(Icons.switch_account_outlined),
+            onPressed: _pilihPengguna,
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -110,26 +151,6 @@ class _ProfilScreenState extends State<ProfilScreen> {
           const SizedBox(height: 12),
           if (aktif is MemberPlus) _infoPlus(aktif),
           if (aktif is Moderator) _infoModerator(aktif),
-          const SizedBox(height: 24),
-          const Text(
-            'Ganti pengguna (untuk demo peran)',
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          for (final p in service.daftarPengguna)
-            ListTile(
-              selected: p.id == aktif.id,
-              leading: AvatarPengguna(pengguna: p, radius: 16),
-              title: Text(p.username),
-              subtitle: Text(p.labelPeran()),
-              trailing: p.id == aktif.id
-                  ? const Icon(Icons.check_circle)
-                  : null,
-              onTap: () {
-                service.gantiPengguna(p);
-                setState(() {});
-              },
-            ),
         ],
       ),
     );

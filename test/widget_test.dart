@@ -19,6 +19,8 @@ void main() {
     await tester.pumpWidget(KaskusApp(service: service));
 
     expect(find.text('Kaskus Redesign'), findsOneWidget);
+    await tester.tap(find.text('Kategori'));
+    await tester.pumpAndSettle();
     expect(find.text('Obrolan Umum'), findsOneWidget);
     expect(find.text('Jual Beli'), findsOneWidget);
     expect(find.text('Video dan Hiburan'), findsOneWidget);
@@ -29,6 +31,8 @@ void main() {
     final d = DataUji();
 
     await tester.pumpWidget(KaskusApp(service: d.service));
+    await tester.tap(find.text('Kategori'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Jual Beli'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Jual kamera bekas'));

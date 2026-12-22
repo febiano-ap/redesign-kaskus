@@ -72,8 +72,10 @@ void main() {
     final d = DataUji();
 
     await tester.pumpWidget(bungkusLayar(ProfilScreen(service: d.service)));
+    await tester.tap(find.byTooltip('Ganti pengguna'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('admin'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(d.service.penggunaAktif, d.admin);
     expect(find.text('admin@contoh.com'), findsOneWidget);

@@ -147,6 +147,8 @@ void main() {
     d.service.gantiPengguna(d.admin);
 
     await tester.pumpWidget(KaskusApp(service: d.service));
+    await tester.tap(find.text('Kategori'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Jual Beli'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Jual kamera bekas'));
