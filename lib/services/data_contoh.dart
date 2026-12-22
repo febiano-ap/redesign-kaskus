@@ -21,10 +21,10 @@ class DataContoh {
   DataContoh._();
 
   static DataForum buat() {
-    final Febiano = Member(
+    final febiano = Member(
       id: 'u1',
-      username: 'Febiano',
-      email: 'febiano@example.com',
+      username: 'febiano',
+      email: 'febiano@gmail.com',
       reputasiAwal: 12,
     );
     final siti = MemberPlus(
@@ -86,7 +86,7 @@ class DataContoh {
     final t1 = ThreadDiskusi(
       id: 't1',
       judul: 'Forum apa yang masih kalian pakai?',
-      penulis: Febiano,
+      penulis: febiano,
       subforumId: 'obrolan',
       topik: 'Teknologi',
       waktuBuat: DateTime(2026, 12, 18, 9, 30),
@@ -100,7 +100,7 @@ class DataContoh {
     );
     final b2 = Balasan(
       id: 'b2',
-      penulis: Febiano,
+      penulis: febiano,
       isi: 'Sama, tapi tampilannya terasa jadul.',
       waktu: DateTime(2026, 12, 18, 10, 20),
       balasanDikutip: b1,
@@ -120,18 +120,16 @@ class DataContoh {
       kondisi: KondisiBarang.bekas,
       waktuBuat: DateTime(2026, 12, 19, 14, 0),
     );
-    t2.tambahBalasan(
-      Balasan(
-        id: 'b3',
-        penulis: Febiano,
-        isi: 'Masih ada? Bisa COD?',
-        waktu: DateTime(2026, 12, 19, 15, 10),
-      ),
-    );
+    t2.tambahBalasan(Balasan(
+      id: 'b3',
+      penulis: febiano,
+      isi: 'Masih ada? Bisa COD?',
+      waktu: DateTime(2026, 12, 19, 15, 10),
+    ));
     final t3 = ThreadJualBeli(
       id: 't3',
       judul: 'Keyboard mekanik baru segel',
-      penulis: Febiano,
+      penulis: febiano,
       subforumId: 'fjb',
       harga: 650000,
       lokasi: 'Semarang',
@@ -153,7 +151,7 @@ class DataContoh {
     video.tambahThread(t4);
 
     return DataForum(
-      pengguna: [Febiano, siti, mod, admin],
+      pengguna: [febiano, siti, mod, admin],
       subforum: [obrolan, fjb, video],
     );
   }

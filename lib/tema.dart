@@ -14,6 +14,7 @@ const Color warnaGaris = Color(0xFFD9DEE7); // garis tipis
 ThemeData buatTema() {
   return ThemeData(
     useMaterial3: true,
+    fontFamily: 'Poppins',
     colorSchemeSeed: warnaTinta,
     scaffoldBackgroundColor: warnaLatar,
     navigationBarTheme: const NavigationBarThemeData(

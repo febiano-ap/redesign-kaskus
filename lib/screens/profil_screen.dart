@@ -9,6 +9,7 @@ import '../services/forum_service.dart';
 import '../tema.dart';
 import '../widgets/avatar_pengguna.dart';
 import '../widgets/lencana_peran.dart';
+import 'login_screen.dart';
 
 /// Profil pengguna aktif, plus pilihan berpindah pengguna untuk demo peran.
 class ProfilScreen extends StatefulWidget {
@@ -68,6 +69,16 @@ class _ProfilScreenState extends State<ProfilScreen> {
       decoration: _kotak(),
       child: Column(
         children: [
+          Container(
+            height: 70,
+            margin: const EdgeInsets.only(bottom: 14),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [warnaTinta, Color(0xFF3B5488)],
+              ),
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
           AvatarPengguna(pengguna: p, radius: 32),
           const SizedBox(height: 8),
           Text(
@@ -117,7 +128,9 @@ class _ProfilScreenState extends State<ProfilScreen> {
   }
 
   Widget _infoModerator(Moderator m) {
-    final daftar = m.subforumDiampu.isEmpty ? '-' : m.subforumDiampu.join(', ');
+    final daftar = m.subforumDiampu.isEmpty
+        ? '-'
+        : m.subforumDiampu.join(', ');
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -140,12 +153,52 @@ class _ProfilScreenState extends State<ProfilScreen> {
             icon: const Icon(Icons.switch_account_outlined),
             onPressed: _pilihPengguna,
           ),
+          IconButton(
+            tooltip: 'Keluar',
+            icon: const Icon(Icons.logout),
+            onPressed: () => Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute<void>(
+                builder: (_) => LoginScreen(service: widget.service),
+              ),
+              (route) => false,
+            ),
+          ),
         ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           _kartuProfil(aktif),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            decoration: _kotak(),
+            child: Row(
+              children: [
+                for (final e in {
+                  'Thread dibuat': service.daftarSubforum
+                      .expand((s) => s.daftarThread)
+                      .where((t) => t.penulis.id == aktif.id)
+                      .length,
+                  'Kategori': service.daftarSubforum.length,
+                }.entries)
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Text(
+                          '${e.value}',
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(e.key, style: const TextStyle(fontSize: 12)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
           const SizedBox(height: 12),
           if (aktif is MemberPlus) _infoPlus(aktif),
           if (aktif is Moderator) _infoModerator(aktif),

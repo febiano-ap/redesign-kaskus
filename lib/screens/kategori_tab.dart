@@ -15,17 +15,23 @@ class KategoriTab extends StatelessWidget {
   });
 
   IconData _ikon(String id) => switch (id) {
-    'obrolan' => Icons.forum_outlined,
-    'fjb' => Icons.storefront_outlined,
-    'video' => Icons.play_circle_outline,
-    _ => Icons.topic_outlined,
-  };
+        'obrolan' => Icons.forum_outlined,
+        'fjb' => Icons.storefront_outlined,
+        'video' => Icons.play_circle_outline,
+        _ => Icons.topic_outlined,
+      };
 
   @override
   Widget build(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        const Text(
+          'Jelajahi kategori',
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+        ),
+        const Text('Pilih ruang obrolan yang kamu suka'),
+        const SizedBox(height: 14),
         for (final s in daftarSubforum)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
@@ -38,7 +44,16 @@ class KategoriTab extends StatelessWidget {
               ),
               child: ListTile(
                 onTap: () => onBuka(s),
-                leading: Icon(_ikon(s.id), color: warnaTinta),
+                contentPadding: const EdgeInsets.all(14),
+                leading: CircleAvatar(
+                  radius: 26,
+                  backgroundColor: switch (s.id) {
+                    'fjb' => const Color(0xFFDDF3E4),
+                    'video' => const Color(0xFFFDE2E2),
+                    _ => const Color(0xFFE0E9FB),
+                  },
+                  child: Icon(_ikon(s.id), color: warnaTinta),
+                ),
                 title: Text(
                   s.nama,
                   style: const TextStyle(fontWeight: FontWeight.w600),

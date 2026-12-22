@@ -29,8 +29,9 @@ class _DaftarSubforumScreenState extends State<DaftarSubforumScreen> {
 
   /// Membuka halaman, lalu menyegarkan data saat kembali.
   Future<void> _buka(Widget halaman) async {
-    await Navigator.of(context)
-        .push<void>(MaterialPageRoute<void>(builder: (_) => halaman));
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => halaman),
+    );
     if (mounted) setState(() {});
   }
 
@@ -44,27 +45,64 @@ class _DaftarSubforumScreenState extends State<DaftarSubforumScreen> {
 
     final isi = switch (_tab) {
       0 => BerandaTab(
-        daftarSubforum: service.daftarSubforum,
-        onBuka: (s, t) =>
-            _buka(DetailThreadScreen(service: service, subforum: s, thread: t)),
-      ),
+          username: service.penggunaAktif.username,
+          daftarSubforum: service.daftarSubforum,
+          onBuka: (s, t) => _buka(
+            DetailThreadScreen(service: service, subforum: s, thread: t),
+          ),
+        ),
       1 => KategoriTab(
-        daftarSubforum: service.daftarSubforum,
-        onBuka: (s) => _buka(DaftarThreadScreen(service: service, subforum: s)),
-      ),
+          daftarSubforum: service.daftarSubforum,
+          onBuka: (s) =>
+              _buka(DaftarThreadScreen(service: service, subforum: s)),
+        ),
       _ => ProfilScreen(service: service),
     };
 
     return Scaffold(
       // Tab Profil sudah punya AppBar sendiri.
       appBar: _tab == 2 ? null : AppBar(title: const Text('Kaskus Redesign')),
+      // Sidebar mode HP (tombol garis tiga).
+      drawer: web || _tab == 2
+          ? null
+          : NavigationDrawer(
+              selectedIndex: _tab,
+              indicatorColor: warnaAksen,
+              onDestinationSelected: (i) {
+                Navigator.of(context).pop();
+                pilih(i);
+              },
+              children: [
+                const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Text(
+                    'KASKUS',
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                for (final m in _menu)
+                  NavigationDrawerDestination(
+                    icon: Icon(m.ikon),
+                    label: Text(m.label),
+                  ),
+              ],
+            ),
       body: web
           ? Row(
               children: [
                 NavigationRail(
                   selectedIndex: _tab,
                   onDestinationSelected: pilih,
-                  labelType: NavigationRailLabelType.all,
+                  extended: true,
+                  backgroundColor: Colors.white,
+                  leading: const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Text(
+                      'KASKUS',
+                      style:
+                          TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                    ),
+                  ),
                   indicatorColor: warnaAksen,
                   destinations: [
                     for (final m in _menu)

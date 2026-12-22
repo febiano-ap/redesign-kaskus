@@ -12,7 +12,10 @@ class KartuThread extends StatelessWidget {
   final Thread thread;
   final VoidCallback? onTap;
 
-  const KartuThread({super.key, required this.thread, this.onTap});
+  final String? namaSubforum;
+
+  const KartuThread({
+    this.namaSubforum,super.key, required this.thread, this.onTap});
 
   IconData _ikon() {
     if (thread is ThreadJualBeli) return Icons.sell_outlined;
@@ -35,7 +38,12 @@ class KartuThread extends StatelessWidget {
         ),
         child: ListTile(
           onTap: onTap,
-          leading: Icon(_ikon(), color: warnaTinta),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          leading: CircleAvatar(
+            backgroundColor: warnaAksen.withAlpha(60),
+            child: Icon(_ikon(), color: warnaTinta),
+          ),
           title: Text(
             thread.judul,
             maxLines: 2,
@@ -43,7 +51,20 @@ class KartuThread extends StatelessWidget {
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           // Ringkasan dibuat oleh tiap jenis thread (polymorphism).
-          subtitle: Text(thread.ringkasanSingkat()),
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (namaSubforum != null)
+                Text(
+                  namaSubforum!,
+                  style: const TextStyle(fontSize: 11, color: warnaTinta),
+                ),
+              Text(
+                thread.ringkasanSingkat(),
+                style: const TextStyle(fontSize: 12, color: Colors.black54),
+              ),
+            ],
+          ),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [

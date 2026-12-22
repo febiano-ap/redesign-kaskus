@@ -19,7 +19,11 @@ class Aturan {
   });
 
   /// Membuat salinan aturan dengan sebagian nilai diganti.
-  Aturan salinDengan({String? nama, String? deskripsi, bool? wajibVerifikasi}) {
+  Aturan salinDengan({
+    String? nama,
+    String? deskripsi,
+    bool? wajibVerifikasi,
+  }) {
     return Aturan(
       nama: nama ?? this.nama,
       deskripsi: deskripsi ?? this.deskripsi,
