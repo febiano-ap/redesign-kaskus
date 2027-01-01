@@ -212,7 +212,11 @@ class _LoginScreenState extends State<LoginScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               child: Row(
                 children: [
-                  logoKataKaskus(ukuran: 22),
+                  logoKataKaskus(
+                    ukuran: 22,
+                    lite: true,
+                    warnaLite: c.teksUtama,
+                  ),
                   const Spacer(),
                   const TombolModeTema(),
                 ],
@@ -229,8 +233,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       children: [
                         Text(
                           sedangDaftar
-                              ? 'Buat akun Kaskus'
-                              : 'Masuk ke Kaskus',
+                              ? 'Buat akun KASKUS LITE'
+                              : 'Masuk ke KASKUS LITE',
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w700,

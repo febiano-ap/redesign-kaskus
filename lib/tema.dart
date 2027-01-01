@@ -191,7 +191,11 @@ BoxDecoration dekorasiKartu(
 }
 
 /// Wordmark khas KASKUS dua warna (Biru + Oranye) tanpa ikon generik.
-Widget logoKataKaskus({double ukuran = 20}) {
+Widget logoKataKaskus({
+  double ukuran = 20,
+  bool lite = false,
+  Color? warnaLite,
+}) {
   return Text.rich(
     TextSpan(
       children: [
@@ -215,6 +219,17 @@ Widget logoKataKaskus({double ukuran = 20}) {
             color: warnaOranyeKaskus,
           ),
         ),
+        if (lite)
+          TextSpan(
+            text: ' LITE',
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: ukuran * 0.78,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.8,
+              color: warnaLite ?? warnaTeksSekunderTerang,
+            ),
+          ),
       ],
     ),
   );

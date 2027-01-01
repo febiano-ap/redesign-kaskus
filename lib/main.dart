@@ -33,7 +33,7 @@ class KaskusApp extends StatelessWidget {
         final isDark = temaAktif == ThemeMode.dark;
         return MaterialApp(
           debugShowCheckedModeBanner: false,
-          title: 'Redesign Kaskus',
+          title: 'KASKUS LITE',
           theme: buatTemaTerang(),
           darkTheme: buatTemaGelap(),
           themeMode: temaAktif,

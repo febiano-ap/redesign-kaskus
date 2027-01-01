@@ -211,19 +211,23 @@ class _DaftarSubforumScreenState extends State<DaftarSubforumScreen> {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              _menuAktif == MenuUtama.beranda
-                  ? 'Kaskus Redesign'
-                  : _menuAktif.judulHalaman,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w600,
-                letterSpacing: -0.2,
-                color: c.teksUtama,
-              ),
-            ),
+            child: _menuAktif == MenuUtama.beranda
+                ? logoKataKaskus(
+                    ukuran: 19,
+                    lite: true,
+                    warnaLite: c.teksUtama,
+                  )
+                : Text(
+                    _menuAktif.judulHalaman,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.2,
+                      color: c.teksUtama,
+                    ),
+                  ),
           ),
           _tombolNotifCepat(context),
           const TombolModeTema(),
@@ -245,11 +249,13 @@ class _DaftarSubforumScreenState extends State<DaftarSubforumScreen> {
       appBar: desktop || sedangProfil
           ? null
           : AppBar(
-              title: Text(
-                _menuAktif == MenuUtama.beranda
-                    ? 'Kaskus Redesign'
-                    : _menuAktif.judulHalaman,
-              ),
+              title: _menuAktif == MenuUtama.beranda
+                  ? logoKataKaskus(
+                      ukuran: 19,
+                      lite: true,
+                      warnaLite: context.kaskus.teksUtama,
+                    )
+                  : Text(_menuAktif.judulHalaman),
               actions: [
                 _tombolNotifCepat(context),
                 const TombolModeTema(),

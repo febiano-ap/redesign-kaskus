@@ -42,7 +42,11 @@ class SidebarKaskus extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                logoKataKaskus(ukuran: 22),
+                logoKataKaskus(
+                  ukuran: 21,
+                  lite: true,
+                  warnaLite: c.teksUtama,
+                ),
                 Text(
                   'Komunitas Indonesia',
                   maxLines: 1,
