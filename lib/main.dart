@@ -1,166 +1,154 @@
+// ============================================================
+// FILE: lib/main.dart
+// ============================================================
+
 import 'package:flutter/material.dart';
-import 'models/aturan.dart';
-import 'models/balasan.dart';
-import 'models/pengguna.dart';
-import 'models/subforum.dart';
-import 'models/thread.dart';
+
+import 'screens/daftar_subforum_screen.dart';
+import 'screens/login_screen.dart';
+import 'services/forum_service.dart';
+import 'tema.dart';
+
+/// true = tampilan berbingkai HP, false = tampilan web penuh.
+final ValueNotifier<bool> modeHp = ValueNotifier<bool>(false);
 
 void main() {
-  WidgetsFlutterBinding.ensureInitialized();
-  runApp(const RedesignKaskusApp());
+  runApp(KaskusApp(service: ForumService.contoh(), pakaiLogin: true));
 }
 
-class SeedDataKaskus {
-  static final Pengguna penggunaAktif = Member(
-    id: 'usr-01',
-    username: 'febiano_ap',
-    email: 'febiano@example.com',
-  );
+/// Aplikasi Redesign Kaskus. Layanan data diberikan dari luar
+/// supaya mudah diganti saat pengujian.
+class KaskusApp extends StatelessWidget {
+  final ForumService service;
 
-  static final List<Aturan> aturanUmum = [
-    Aturan(
-      nama: 'Etika Diskusi',
-      deskripsi: 'Dilarang spam, SARA, dan tautan berbahaya.',
-    ),
-  ];
+  final bool pakaiLogin;
 
-  // Referensi koleksi model (sesuaikan argumen konstruktor Subforum & ThreadDiskusi
-  // jika di file models/ kamu memakai nama parameter berbeda).
-  static final List<Balasan> balasanAwal = [
-    Balasan(
-      id: 'rep-01',
-      penulis: penggunaAktif,
-      isi: 'Struktur model sudah dipisah per file.',
-    ),
-  ];
-
-  static final List<Subforum> daftarSubforum = [
-    Subforum(
-      id: 'sf-lounge',
-      nama: 'The Lounge',
-      deskripsi: 'Obrolan santai dan berita harian.',
-      daftarAturan: aturanUmum,
-      daftarModerator: const [],
-      daftarThread: [
-        ThreadDiskusi(
-          id: 'thr-01',
-          judul: 'Diskusi Redesign Kaskus UAS PBO',
-          penulis: penggunaAktif,
-          subforumId: 'sf-lounge',
-          topik: 'Arsitektur OOP',
-        ),
-      ],
-    ),
-  ];
-}
-
-class RedesignKaskusApp extends StatefulWidget {
-  const RedesignKaskusApp({super.key});
-
-  @override
-  State<RedesignKaskusApp> createState() => _RedesignKaskusAppState();
-}
-
-class _RedesignKaskusAppState extends State<RedesignKaskusApp> {
-  ThemeMode _themeMode = ThemeMode.light;
-
-  void _toggleTheme() {
-    setState(() {
-      _themeMode =
-          _themeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
-    });
-  }
+  const KaskusApp({super.key, required this.service, this.pakaiLogin = false});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Redesign Kaskus',
-      debugShowCheckedModeBanner: false,
-      themeMode: _themeMode,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1A56DB)),
-      ),
-      darkTheme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF1A56DB),
-          brightness: Brightness.dark,
-        ),
-      ),
-      home: HalamanUtama(
-        penggunaAktif: SeedDataKaskus.penggunaAktif,
-        daftarSubforum: SeedDataKaskus.daftarSubforum,
-        jumlahBalasanAwal: SeedDataKaskus.balasanAwal.length,
-        isDarkMode: _themeMode == ThemeMode.dark,
-        onToggleTheme: _toggleTheme,
-      ),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: modeTema,
+      builder: (context, temaAktif, _) {
+        final isDark = temaAktif == ThemeMode.dark;
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'Redesign Kaskus',
+          theme: buatTemaTerang(),
+          darkTheme: buatTemaGelap(),
+          themeMode: temaAktif,
+          builder: (context, child) => ValueListenableBuilder<bool>(
+            valueListenable: modeHp,
+            builder: (context, hp, _) {
+              final layarLebar = MediaQuery.sizeOf(context).width >= 700;
+              final warnaBackdrop = isDark
+                  ? const Color(0xFF0A0E12)
+                  : const Color(0xFFE2E8F0);
+              return Stack(
+                children: [
+                  Positioned.fill(
+                    child: hp && layarLebar
+                        ? _BingkaiHp(
+                            warnaLatarLuar: warnaBackdrop,
+                            child: child!,
+                          )
+                        : child!,
+                  ),
+                  // Tombol ganti mode Web/HP di kanan bawah agar tidak menutupi Left Sidebar.
+                  if (pakaiLogin && layarLebar)
+                    Positioned(
+                      right: 16,
+                      bottom: 16,
+                      child: FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: isDark
+                              ? warnaPermukaanSekunderGelap
+                              : warnaTeksUtamaTerang,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          side: BorderSide(
+                            color: isDark ? warnaGarisGelap : warnaGarisTerang,
+                          ),
+                        ),
+                        onPressed: () => modeHp.value = !hp,
+                        icon: Icon(
+                          hp ? Icons.desktop_windows : Icons.phone_android,
+                          size: 18,
+                        ),
+                        label: Text(hp ? 'Mode Web' : 'Mode HP'),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+          home: pakaiLogin
+              ? LoginScreen(service: service)
+              : DaftarSubforumScreen(service: service),
+        );
+      },
     );
   }
 }
 
-class HalamanUtama extends StatefulWidget {
-  final Pengguna penggunaAktif;
-  final List<Subforum> daftarSubforum;
-  final int jumlahBalasanAwal;
-  final bool isDarkMode;
-  final VoidCallback onToggleTheme;
+/// Bingkai mirip HP di sekeliling aplikasi (layar 390 x 844).
+class _BingkaiHp extends StatelessWidget {
+  final Widget child;
+  final Color warnaLatarLuar;
 
-  const HalamanUtama({
-    super.key,
-    required this.penggunaAktif,
-    required this.daftarSubforum,
-    required this.jumlahBalasanAwal,
-    required this.isDarkMode,
-    required this.onToggleTheme,
-  });
+  const _BingkaiHp({required this.child, required this.warnaLatarLuar});
 
   @override
-  State<HalamanUtama> createState() => _HalamanUtamaState();
-}
+  Widget build(BuildContext context) {
+    const layar = Size(390, 844);
 
-class _HalamanUtamaState extends State<HalamanUtama> {
-  int _indeksTab = 0;
-
-  @override
-Widget build(BuildContext context) {
-  final List<Widget> halaman = [
-    const Center(child: Text('Halaman Subforum (belum terhubung)')),
-    Center(child: Text('Profil: ${widget.penggunaAktif.username}')),
-  ];
-
-    return Scaffold(
-      body: IndexedStack(index: _indeksTab, children: halaman),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _indeksTab,
-        onDestinationSelected: (int i) => setState(() => _indeksTab = i),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.forum_outlined),
-            selectedIcon: Icon(Icons.forum),
-            label: 'Subforum',
+    return ColoredBox(
+      color: warnaLatarLuar,
+      child: Center(
+        // Otomatis mengecil kalau jendela browser pendek.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Container(
+            margin: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.black,
+              borderRadius: BorderRadius.circular(52),
+              border: Border.all(color: const Color(0xFF2B3440), width: 1),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(40),
+              child: SizedBox.fromSize(
+                size: layar,
+                child: Stack(
+                  children: [
+                    // Aplikasi menganggap ukuran layarnya sebesar HP.
+                    MediaQuery(
+                      data: MediaQuery.of(context).copyWith(
+                        size: layar,
+                        padding: const EdgeInsets.only(top: 36),
+                      ),
+                      child: child,
+                    ),
+                    Align(
+                      alignment: Alignment.topCenter,
+                      child: Container(
+                        width: 110,
+                        height: 28,
+                        margin: const EdgeInsets.only(top: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.black,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Profil',
-          ),
-        ],
+        ),
       ),
-      persistentFooterButtons: [
-        TextButton.icon(
-          onPressed: widget.onToggleTheme,
-          icon: Icon(
-            widget.isDarkMode ? Icons.light_mode : Icons.dark_mode,
-            size: 18,
-          ),
-          label: Text(widget.isDarkMode ? 'Light' : 'Dark'),
-        ),
-        Text(
-          '${widget.daftarSubforum.length} subforum · ${widget.jumlahBalasanAwal} balasan',
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      ],
     );
   }
 }

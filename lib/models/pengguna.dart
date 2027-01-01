@@ -88,12 +88,18 @@ class MemberPlus extends Member {
 
   bool bisaKirimCendol() => _sisaCendolHariIni > 0;
 
+  /// Memakai satu kuota cendol. Mengembalikan false jika kuota sudah habis.
+  bool pakaiKuotaCendol() {
+    if (_sisaCendolHariIni <= 0) return false;
+    _sisaCendolHariIni--;
+    return true;
+  }
+
   /// Mengirim cendol ke pengguna lain. Mengembalikan true jika berhasil.
   bool kirimCendol(Pengguna penerima) {
     if (penerima.id == id) return false; // tidak boleh ke diri sendiri
-    if (!bisaKirimCendol()) return false; // kuota habis
+    if (!pakaiKuotaCendol()) return false; // kuota habis
     penerima.tambahCendol();
-    _sisaCendolHariIni--;
     return true;
   }
 

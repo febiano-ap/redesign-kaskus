@@ -1,3 +1,7 @@
+// ============================================================
+// FILE: lib/models/thread.dart
+// ============================================================
+
 import 'balasan.dart';
 import 'pengguna.dart';
 
@@ -66,6 +70,9 @@ abstract class Thread {
   /// POLYMORPHISM: tiap jenis thread menampilkan ringkasan dengan caranya.
   String tampilkanRingkasan();
 
+  /// Ringkasan tanpa judul, untuk kartu thread.
+  String ringkasanSingkat();
+
   @override
   String toString() => 'Thread($id: $judul)';
 }
@@ -82,6 +89,9 @@ class ThreadDiskusi extends Thread {
     super.waktuBuat,
     required this.topik,
   });
+
+  @override
+  String ringkasanSingkat() => 'topik: $topik • ${penulis.username}';
 
   @override
   String tampilkanRingkasan() =>
@@ -105,6 +115,10 @@ class ThreadJualBeli extends Thread {
     required this.lokasi,
     this.kondisi = KondisiBarang.baru,
   }) : assert(harga >= 0, 'harga tidak boleh negatif');
+
+  @override
+  String ringkasanSingkat() => 
+      '${_formatRupiah(harga)} • $lokasi • ${kondisi.label}';
 
   @override
   String tampilkanRingkasan() =>
@@ -133,6 +147,9 @@ class ThreadVideo extends Thread {
     final detik = (durasiDetik % 60).toString().padLeft(2, '0');
     return '$menit:$detik';
   }
+
+  @override
+  String ringkasanSingkat() => '$durasiTeks • ${penulis.username}';
 
   @override
   String tampilkanRingkasan() =>
