@@ -22,6 +22,8 @@ class KategoriTab extends StatelessWidget {
         'obrolan' => Icons.forum_outlined,
         'fjb' => Icons.storefront_outlined,
         'video' => Icons.play_circle_outline,
+        'sfth' => Icons.auto_stories_outlined,
+        'otomotif' => Icons.directions_car_outlined,
         _ => Icons.topic_outlined,
       };
 

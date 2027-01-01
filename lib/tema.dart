@@ -16,17 +16,17 @@ const Color warnaBata = Color(0xFFEF4444); // Reputasi negatif (Bata)
 const Color warnaLatarTerang = Color(0xFFF5F7FA);
 const Color warnaPermukaanTerang = Color(0xFFFFFFFF);
 const Color warnaPermukaanSekunderTerang = Color(0xFFF1F5F9);
-const Color warnaGarisTerang = Color(0xFFE5E7EB);
-const Color warnaTeksUtamaTerang = Color(0xFF111827);
-const Color warnaTeksSekunderTerang = Color(0xFF6B7280);
+const Color warnaGarisTerang = Color(0xFFE2E8F0);
+const Color warnaTeksUtamaTerang = Color(0xFF0F172A);
+const Color warnaTeksSekunderTerang = Color(0xFF64748B);
 
 // --- Palet Dark Mode ---
 const Color warnaLatarGelap = Color(0xFF0F1419);
 const Color warnaPermukaanGelap = Color(0xFF161D24);
-const Color warnaPermukaanSekunderGelap = Color(0xFF1F2933);
+const Color warnaPermukaanSekunderGelap = Color(0xFF1E2730);
 const Color warnaGarisGelap = Color(0xFF27313C);
-const Color warnaTeksUtamaGelap = Color(0xFFF3F4F6);
-const Color warnaTeksSekunderGelap = Color(0xFF9CA3AF);
+const Color warnaTeksUtamaGelap = Color(0xFFF1F5F9);
+const Color warnaTeksSekunderGelap = Color(0xFF94A3B8);
 
 // --- Alias lama agar komponen existing tetap kompatibel ---
 const Color warnaTinta = warnaBiruKaskus;
@@ -176,26 +176,17 @@ extension KaskusThemeContext on BuildContext {
   bool get modeGelap => Theme.of(this).brightness == Brightness.dark;
 }
 
-/// Dekorasi kartu standar PRD: sudut 12px, border hairline 1px, bayangan sangat tipis.
+/// Dekorasi kartu flat modern: sudut 12px dengan border tipis 1px tanpa shadow tebal.
 BoxDecoration dekorasiKartu(
   BuildContext context, {
   double radius = radiusKartu,
-  bool pakaiBayangan = true,
+  bool pakaiBayangan = false,
 }) {
   final c = context.kaskus;
   return BoxDecoration(
     color: c.permukaan,
     borderRadius: BorderRadius.circular(radius),
-    border: Border.all(color: c.garis),
-    boxShadow: pakaiBayangan && !context.modeGelap
-        ? [
-            BoxShadow(
-              color: c.bayangan,
-              blurRadius: 6,
-              offset: const Offset(0, 1),
-            ),
-          ]
-        : null,
+    border: Border.all(color: c.garis, width: 1),
   );
 }
 
@@ -314,7 +305,10 @@ ThemeData _bangunTema({
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: warna.sekunder,
       foregroundColor: Colors.white,
-      elevation: 2,
+      elevation: 0,
+      focusElevation: 0,
+      hoverElevation: 0,
+      highlightElevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(radiusKartu),
       ),

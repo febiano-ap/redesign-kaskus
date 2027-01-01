@@ -28,9 +28,9 @@ class TombolModeTema extends StatelessWidget {
             transitionBuilder: (child, anim) =>
                 ScaleTransition(scale: anim, child: child),
             child: Icon(
-              gelap ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+              gelap ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
               key: ValueKey(gelap),
-              color: warnaIkon ?? (gelap ? warnaOranyeKaskus : c.teksSekunder),
+              color: warnaIkon ?? c.teksSekunder,
             ),
           ),
         );
@@ -63,9 +63,9 @@ class SaklarModeTema extends StatelessWidget {
             child: Row(
               children: [
                 Icon(
-                  gelap ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+                  gelap ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
                   size: 20,
-                  color: gelap ? warnaOranyeKaskus : c.primer,
+                  color: c.teksSekunder,
                 ),
                 const SizedBox(width: 12),
                 Expanded(

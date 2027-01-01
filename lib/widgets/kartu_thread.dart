@@ -63,28 +63,34 @@ class KartuThread extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 11.5,
                     fontWeight: FontWeight.w600,
-                    color: c.teksUtama,
+                    color: c.teksSekunder,
                   ),
                 ),
               ),
               if (namaSubforum != null) ...[
-                Text(' · ', style: TextStyle(fontSize: 12, color: c.teksSekunder)),
+                Text(
+                  ' · ',
+                  style: TextStyle(fontSize: 11.5, color: c.teksSekunder),
+                ),
                 Flexible(
                   child: Text(
                     namaSubforum!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 11.5,
                       fontWeight: FontWeight.w500,
-                      color: c.primer,
+                      color: c.teksSekunder,
                     ),
                   ),
                 ),
               ],
-              Text(' · ', style: TextStyle(fontSize: 12, color: c.teksSekunder)),
+              Text(
+                ' · ',
+                style: TextStyle(fontSize: 11.5, color: c.teksSekunder),
+              ),
               Text(
                 formatWaktu(thread.waktuBuat).split(' ').first,
                 style: TextStyle(fontSize: 11.5, color: c.teksSekunder),
@@ -281,11 +287,11 @@ class KartuThread extends StatelessWidget {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 15.5,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: -0.2,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.25,
                                 color: c.teksUtama,
-                                height: 1.35,
+                                height: 1.32,
                               ),
                             ),
                             const SizedBox(height: 5),
@@ -308,11 +314,9 @@ class KartuThread extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: jualBeli
-                                    ? FontWeight.w600
+                                    ? FontWeight.w700
                                     : FontWeight.w400,
-                                color: jualBeli
-                                    ? warnaOranyeKaskus
-                                    : c.teksSekunder,
+                                color: jualBeli ? c.teksUtama : c.teksSekunder,
                               ),
                             ),
                           ],

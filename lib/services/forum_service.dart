@@ -15,9 +15,11 @@ class ForumService {
   /// Kata sandi bawaan untuk akun contoh (demo).
   static const String sandiDemoDefault = '123456';
 
-  /// Batas minimal panjang username dan kata sandi saat mendaftar akun baru.
-  static const int minimalPanjangUsername = 15;
-  static const int minimalPanjangSandi = 15;
+  /// Batas panjang username dan kata sandi saat mendaftar akun baru.
+  static const int minimalPanjangUsername = 3;
+  static const int maksimalPanjangUsername = 15;
+  static const int minimalPanjangSandi = 6;
+  static const int maksimalPanjangSandi = 15;
 
   final List<Pengguna> _daftarPengguna;
   final List<Subforum> _daftarSubforum;
@@ -96,6 +98,9 @@ class ForumService {
     if (nama.length < minimalPanjangUsername) {
       return 'Username minimal $minimalPanjangUsername karakter.';
     }
+    if (nama.length > maksimalPanjangUsername) {
+      return 'Username maksimal $maksimalPanjangUsername karakter.';
+    }
     if (nama.contains(' ')) {
       return 'Username tidak boleh mengandung spasi.';
     }
@@ -104,6 +109,9 @@ class ForumService {
     }
     if (kataSandi.length < minimalPanjangSandi) {
       return 'Kata sandi minimal $minimalPanjangSandi karakter.';
+    }
+    if (kataSandi.length > maksimalPanjangSandi) {
+      return 'Kata sandi maksimal $maksimalPanjangSandi karakter.';
     }
 
     final usernameAda = _daftarPengguna.any(

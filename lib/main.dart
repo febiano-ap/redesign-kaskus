@@ -65,7 +65,10 @@ class KaskusApp extends StatelessWidget {
                               ? warnaPermukaanSekunderGelap
                               : warnaTeksUtamaTerang,
                           foregroundColor: Colors.white,
-                          elevation: 4,
+                          elevation: 0,
+                          side: BorderSide(
+                            color: isDark ? warnaGarisGelap : warnaGarisTerang,
+                          ),
                         ),
                         onPressed: () => modeHp.value = !hp,
                         icon: Icon(
@@ -111,13 +114,7 @@ class _BingkaiHp extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.black,
               borderRadius: BorderRadius.circular(52),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x40000000),
-                  blurRadius: 32,
-                  offset: Offset(0, 12),
-                ),
-              ],
+              border: Border.all(color: const Color(0xFF2B3440), width: 1),
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(40),

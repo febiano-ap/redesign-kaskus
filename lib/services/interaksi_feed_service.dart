@@ -25,8 +25,9 @@ class InteraksiFeedService extends ChangeNotifier {
   final Set<String> _subforumDiikutiIds;
 
   InteraksiFeedService({Set<String>? subforumDiikutiAwal})
-      : _subforumDiikutiIds =
-            Set<String>.of(subforumDiikutiAwal ?? const {'obrolan', 'video'});
+      : _subforumDiikutiIds = Set<String>.of(
+          subforumDiikutiAwal ?? const {'obrolan', 'sfth', 'video'},
+        );
 
   /// Status reputasi (netral / cendol / bata) untuk thread tertentu.
   StatusReputasi statusReputasi(String threadId) =>

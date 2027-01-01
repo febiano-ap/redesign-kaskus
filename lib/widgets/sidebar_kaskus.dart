@@ -115,11 +115,7 @@ class SidebarKaskus extends StatelessWidget {
                 Icon(
                   aktif ? menu.ikonAktif : menu.ikon,
                   size: 20,
-                  color: aktif
-                      ? c.primer
-                      : (menu == MenuUtama.hotThread
-                          ? warnaOranyeKaskus
-                          : c.teksSekunder),
+                  color: aktif ? c.primer : c.teksSekunder,
                 ),
                 const SizedBox(width: 12),
                 Expanded(

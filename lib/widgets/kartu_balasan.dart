@@ -77,7 +77,7 @@ class KartuBalasan extends StatelessWidget {
                 color: c.permukaanSekunder,
                 borderRadius: BorderRadius.circular(radiusKecil),
                 border: Border(
-                  left: BorderSide(color: c.primer, width: 3),
+                  left: BorderSide(color: c.garis, width: 2),
                 ),
               ),
               child: Text(
@@ -100,7 +100,7 @@ class KartuBalasan extends StatelessWidget {
               ),
               if (onKutip != null)
                 TextButton.icon(
-                  style: TextButton.styleFrom(foregroundColor: c.primer),
+                  style: TextButton.styleFrom(foregroundColor: c.teksSekunder),
                   onPressed: onKutip,
                   icon: const Icon(Icons.format_quote, size: 18),
                   label: const Text('Kutip'),

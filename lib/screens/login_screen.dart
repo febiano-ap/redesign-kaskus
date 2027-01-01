@@ -4,6 +4,7 @@
 // ============================================================
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../models/pengguna.dart';
 import '../services/forum_service.dart';
@@ -268,19 +269,20 @@ class _LoginScreenState extends State<LoginScreen> {
                               TextField(
                                 controller: _namaC,
                                 textInputAction: TextInputAction.next,
-                                onChanged: sedangDaftar
-                                    ? (_) => setState(() {})
+                                inputFormatters: sedangDaftar
+                                    ? [
+                                        LengthLimitingTextInputFormatter(
+                                          ForumService.maksimalPanjangUsername,
+                                        ),
+                                      ]
                                     : null,
                                 decoration: InputDecoration(
                                   labelText: sedangDaftar
-                                      ? 'Username (min. ${ForumService.minimalPanjangUsername} karakter)'
+                                      ? 'Username'
                                       : 'Username atau email',
                                   hintText: sedangDaftar
-                                      ? 'contoh: budi_kaskuser_aktif'
+                                      ? 'contoh: budipratama'
                                       : 'febiano atau febiano@gmail.com',
-                                  helperText: sedangDaftar
-                                      ? '${_namaC.text.trim().length}/${ForumService.minimalPanjangUsername} karakter, tanpa spasi'
-                                      : null,
                                 ),
                               ),
                               if (sedangDaftar) ...[
@@ -302,19 +304,16 @@ class _LoginScreenState extends State<LoginScreen> {
                                 textInputAction: sedangDaftar
                                     ? TextInputAction.next
                                     : TextInputAction.done,
-                                onChanged: sedangDaftar
-                                    ? (_) => setState(() {})
-                                    : null,
+                                inputFormatters: [
+                                  LengthLimitingTextInputFormatter(
+                                    ForumService.maksimalPanjangSandi,
+                                  ),
+                                ],
                                 onSubmitted: (_) {
                                   if (!sedangDaftar) _prosesMasuk();
                                 },
                                 decoration: InputDecoration(
-                                  labelText: sedangDaftar
-                                      ? 'Kata sandi (min. ${ForumService.minimalPanjangSandi} karakter)'
-                                      : 'Kata sandi',
-                                  helperText: sedangDaftar
-                                      ? '${_sandiC.text.length}/${ForumService.minimalPanjangSandi} karakter'
-                                      : null,
+                                  labelText: 'Kata sandi',
                                   suffixIcon: IconButton(
                                     icon: Icon(
                                       _sembunyiSandi
@@ -334,6 +333,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                   controller: _konfirmasiSandiC,
                                   obscureText: _sembunyiKonfirmasi,
                                   textInputAction: TextInputAction.done,
+                                  inputFormatters: [
+                                    LengthLimitingTextInputFormatter(
+                                      ForumService.maksimalPanjangSandi,
+                                    ),
+                                  ],
                                   onSubmitted: (_) => _prosesDaftar(),
                                   decoration: InputDecoration(
                                     labelText: 'Konfirmasi kata sandi',
