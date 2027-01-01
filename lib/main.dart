@@ -9,7 +9,7 @@ import 'screens/login_screen.dart';
 import 'services/forum_service.dart';
 import 'tema.dart';
 
-/// true = tampilan berbingkai HP, false = tampilan web.
+/// true = tampilan berbingkai HP, false = tampilan web penuh.
 final ValueNotifier<bool> modeHp = ValueNotifier<bool>(false);
 
 void main() {
@@ -27,44 +27,63 @@ class KaskusApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Redesign Kaskus',
-      theme: buatTema(),
-      builder: (context, child) => ValueListenableBuilder<bool>(
-        valueListenable: modeHp,
-        builder: (context, hp, _) {
-          final layarLebar = MediaQuery.sizeOf(context).width >= 700;
-          return Stack(
-            children: [
-              Positioned.fill(
-                child: hp && layarLebar
-                    ? _BingkaiHp(child: child!)
-                    : ColoredBox(
-                        color: warnaGaris,
-                        child: Center(
-                          child: SizedBox(width: 1000, child: child),
-                        ),
-                      ),
-              ),
-              // Tombol ganti mode, tidak tampil di HP asli dan saat tes.
-              if (pakaiLogin && layarLebar)
-                Positioned(
-                  left: 16,
-                  bottom: 16,
-                  child: FilledButton.icon(
-                    onPressed: () => modeHp.value = !hp,
-                    icon: Icon(hp ? Icons.desktop_windows : Icons.phone_android),
-                    label: Text(hp ? 'Mode Web' : 'Mode HP'),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: modeTema,
+      builder: (context, temaAktif, _) {
+        final isDark = temaAktif == ThemeMode.dark;
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'Redesign Kaskus',
+          theme: buatTemaTerang(),
+          darkTheme: buatTemaGelap(),
+          themeMode: temaAktif,
+          builder: (context, child) => ValueListenableBuilder<bool>(
+            valueListenable: modeHp,
+            builder: (context, hp, _) {
+              final layarLebar = MediaQuery.sizeOf(context).width >= 700;
+              final warnaBackdrop = isDark
+                  ? const Color(0xFF0A0E12)
+                  : const Color(0xFFE2E8F0);
+              return Stack(
+                children: [
+                  Positioned.fill(
+                    child: hp && layarLebar
+                        ? _BingkaiHp(
+                            warnaLatarLuar: warnaBackdrop,
+                            child: child!,
+                          )
+                        : child!,
                   ),
-                ),
-            ],
-          );
-        },
-      ),
-      home: pakaiLogin
-          ? LoginScreen(service: service)
-          : DaftarSubforumScreen(service: service),
+                  // Tombol ganti mode Web/HP di kanan bawah agar tidak menutupi Left Sidebar.
+                  if (pakaiLogin && layarLebar)
+                    Positioned(
+                      right: 16,
+                      bottom: 16,
+                      child: FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: isDark
+                              ? warnaPermukaanSekunderGelap
+                              : warnaTeksUtamaTerang,
+                          foregroundColor: Colors.white,
+                          elevation: 4,
+                        ),
+                        onPressed: () => modeHp.value = !hp,
+                        icon: Icon(
+                          hp ? Icons.desktop_windows : Icons.phone_android,
+                          size: 18,
+                        ),
+                        label: Text(hp ? 'Mode Web' : 'Mode HP'),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+          home: pakaiLogin
+              ? LoginScreen(service: service)
+              : DaftarSubforumScreen(service: service),
+        );
+      },
     );
   }
 }
@@ -72,15 +91,16 @@ class KaskusApp extends StatelessWidget {
 /// Bingkai mirip HP di sekeliling aplikasi (layar 390 x 844).
 class _BingkaiHp extends StatelessWidget {
   final Widget child;
+  final Color warnaLatarLuar;
 
-  const _BingkaiHp({required this.child});
+  const _BingkaiHp({required this.child, required this.warnaLatarLuar});
 
   @override
   Widget build(BuildContext context) {
     const layar = Size(390, 844);
 
     return ColoredBox(
-      color: warnaGaris,
+      color: warnaLatarLuar,
       child: Center(
         // Otomatis mengecil kalau jendela browser pendek.
         child: FittedBox(
@@ -91,6 +111,13 @@ class _BingkaiHp extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.black,
               borderRadius: BorderRadius.circular(52),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x40000000),
+                  blurRadius: 32,
+                  offset: Offset(0, 12),
+                ),
+              ],
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(40),

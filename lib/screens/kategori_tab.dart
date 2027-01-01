@@ -1,9 +1,13 @@
+// ============================================================
+// FILE: lib/screens/kategori_tab.dart
+// ============================================================
+
 import 'package:flutter/material.dart';
 
 import '../models/subforum.dart';
 import '../tema.dart';
 
-/// Tab Kategori: daftar semua subforum.
+/// Tab Komunitas / Forum: daftar subforum dalam tampilan bersih & rapi.
 class KategoriTab extends StatelessWidget {
   final List<Subforum> daftarSubforum;
   final ValueChanged<Subforum> onBuka;
@@ -23,47 +27,116 @@ class KategoriTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.kaskus;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 92),
       children: [
-        const Text(
-          'Jelajahi kategori',
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-        ),
-        const Text('Pilih ruang obrolan yang kamu suka'),
-        const SizedBox(height: 14),
-        for (final s in daftarSubforum)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Material(
-              color: Colors.white,
-              clipBehavior: Clip.antiAlias,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: const BorderSide(color: warnaGaris),
-              ),
-              child: ListTile(
-                onTap: () => onBuka(s),
-                contentPadding: const EdgeInsets.all(14),
-                leading: CircleAvatar(
-                  radius: 26,
-                  backgroundColor: switch (s.id) {
-                    'fjb' => const Color(0xFFDDF3E4),
-                    'video' => const Color(0xFFFDE2E2),
-                    _ => const Color(0xFFE0E9FB),
-                  },
-                  child: Icon(_ikon(s.id), color: warnaTinta),
-                ),
-                title: Text(
-                  s.nama,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-                subtitle: Text(s.deskripsi),
-                trailing: Text('${s.jumlahThread} thread'),
-              ),
-            ),
+        Text(
+          'Komunitas & Forum',
+          style: TextStyle(
+            fontSize: 19,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.3,
+            color: c.teksUtama,
           ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          'Pilih subforum untuk membaca atau membuat thread baru.',
+          style: TextStyle(fontSize: 13, color: c.teksSekunder),
+        ),
+        const SizedBox(height: 14),
+        Container(
+          decoration: dekorasiKartu(context),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              for (var i = 0; i < daftarSubforum.length; i++) ...[
+                if (i > 0) Divider(color: c.garis),
+                _BarisSubforum(
+                  subforum: daftarSubforum[i],
+                  ikon: _ikon(daftarSubforum[i].id),
+                  onTap: () => onBuka(daftarSubforum[i]),
+                ),
+              ],
+            ],
+          ),
+        ),
       ],
+    );
+  }
+}
+
+class _BarisSubforum extends StatelessWidget {
+  final Subforum subforum;
+  final IconData ikon;
+  final VoidCallback onTap;
+
+  const _BarisSubforum({
+    required this.subforum,
+    required this.ikon,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.kaskus;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: c.permukaanSekunder,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: c.garis),
+                ),
+                child: Icon(ikon, size: 20, color: c.teksUtama),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      subforum.nama,
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w600,
+                        color: c.teksUtama,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subforum.deskripsi,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12.5, color: c.teksSekunder),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                '${subforum.jumlahThread} thread',
+                style: TextStyle(fontSize: 12, color: c.teksSekunder),
+              ),
+              const SizedBox(width: 4),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: c.teksSekunder,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

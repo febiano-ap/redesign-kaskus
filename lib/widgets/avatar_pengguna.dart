@@ -20,7 +20,7 @@ class AvatarPengguna extends StatelessWidget {
     final huruf = nama.isEmpty ? '?' : nama[0].toUpperCase();
     return CircleAvatar(
       radius: radius,
-      backgroundColor: warnaTinta,
+      backgroundColor: warnaBiruKaskus,
       child: Text(
         huruf,
         style: TextStyle(

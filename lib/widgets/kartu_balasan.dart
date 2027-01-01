@@ -10,7 +10,7 @@ import '../tema.dart';
 import 'avatar_pengguna.dart';
 import 'lencana_peran.dart';
 
-/// Satu balasan di dalam thread.
+/// Satu balasan di dalam thread (mendukung Light & Dark Mode).
 class KartuBalasan extends StatelessWidget {
   final Balasan balasan;
   final VoidCallback? onCendol;
@@ -25,15 +25,13 @@ class KartuBalasan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.kaskus;
     final kutipan = balasan.balasanDikutip;
+
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: warnaGaris),
-      ),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: dekorasiKartu(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -47,50 +45,62 @@ class KartuBalasan extends StatelessWidget {
                   children: [
                     Wrap(
                       spacing: 6,
+                      runSpacing: 4,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           balasan.penulis.username,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: c.teksUtama,
+                          ),
                         ),
                         LencanaPeran(pengguna: balasan.penulis),
                       ],
                     ),
                     Text(
                       formatWaktu(balasan.waktu),
-                      style: const TextStyle(fontSize: 12, color: Colors.black54),
+                      style: TextStyle(fontSize: 12, color: c.teksSekunder),
                     ),
                   ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           if (kutipan != null)
             Container(
               width: double.infinity,
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(8),
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: warnaLatar,
-                borderRadius: BorderRadius.circular(8),
+                color: c.permukaanSekunder,
+                borderRadius: BorderRadius.circular(radiusKecil),
+                border: Border(
+                  left: BorderSide(color: c.primer, width: 3),
+                ),
               ),
               child: Text(
                 kutipan.ringkasan(80),
-                style: const TextStyle(fontSize: 12, color: Colors.black54),
+                style: TextStyle(fontSize: 12, color: c.teksSekunder),
               ),
             ),
-          Text(balasan.isi),
-          const SizedBox(height: 4),
+          Text(
+            balasan.isi,
+            style: TextStyle(color: c.teksUtama, height: 1.45),
+          ),
+          const SizedBox(height: 6),
           Row(
             children: [
               TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: c.cendol),
                 onPressed: onCendol,
                 icon: const Icon(Icons.favorite_border, size: 18),
                 label: Text('Cendol ${balasan.jumlahCendol}'),
               ),
               if (onKutip != null)
                 TextButton.icon(
+                  style: TextButton.styleFrom(foregroundColor: c.primer),
                   onPressed: onKutip,
                   icon: const Icon(Icons.format_quote, size: 18),
                   label: const Text('Kutip'),

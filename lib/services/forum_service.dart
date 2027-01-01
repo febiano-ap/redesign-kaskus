@@ -12,8 +12,16 @@ import 'data_contoh.dart';
 /// Semua halaman memakai class ini, jadi nanti bisa diganti dengan versi
 /// Firebase tanpa mengubah tampilan.
 class ForumService {
+  /// Kata sandi bawaan untuk akun contoh (demo).
+  static const String sandiDemoDefault = '123456';
+
+  /// Batas minimal panjang username dan kata sandi saat mendaftar akun baru.
+  static const int minimalPanjangUsername = 15;
+  static const int minimalPanjangSandi = 15;
+
   final List<Pengguna> _daftarPengguna;
   final List<Subforum> _daftarSubforum;
+  final Map<String, String> _kataSandi = {};
   Pengguna _penggunaAktif;
   int _urutanId = 100;
 
@@ -44,6 +52,84 @@ class ForumService {
       throw ArgumentError('Pengguna tidak terdaftar');
     }
     _penggunaAktif = pengguna;
+  }
+
+  /// Mencoba login dengan username atau email beserta kata sandi.
+  /// Mengembalikan null jika berhasil, atau pesan galat jika gagal.
+  String? masuk(String identitas, String kataSandi) {
+    final kunci = identitas.trim().toLowerCase();
+    if (kunci.isEmpty || kataSandi.isEmpty) {
+      return 'Username/email dan kata sandi wajib diisi.';
+    }
+
+    Pengguna? cocok;
+    for (final p in _daftarPengguna) {
+      if (p.username.toLowerCase() == kunci || p.email.toLowerCase() == kunci) {
+        cocok = p;
+        break;
+      }
+    }
+
+    if (cocok == null) {
+      return 'Akun tidak ditemukan. Silakan daftar terlebih dahulu.';
+    }
+
+    final sandiTersimpan = _kataSandi[cocok.id] ?? sandiDemoDefault;
+    if (kataSandi != sandiTersimpan) {
+      return 'Username/email atau kata sandi salah.';
+    }
+
+    _penggunaAktif = cocok;
+    return null;
+  }
+
+  /// Mendaftarkan pengguna baru sebagai [Member] lalu langsung menjadikannya aktif.
+  /// Mengembalikan null jika berhasil, atau pesan alasan jika gagal.
+  String? daftarAkun({
+    required String username,
+    required String email,
+    required String kataSandi,
+  }) {
+    final nama = username.trim();
+    final surel = email.trim().toLowerCase();
+
+    if (nama.length < minimalPanjangUsername) {
+      return 'Username minimal $minimalPanjangUsername karakter.';
+    }
+    if (nama.contains(' ')) {
+      return 'Username tidak boleh mengandung spasi.';
+    }
+    if (!surel.contains('@') || !surel.contains('.')) {
+      return 'Format email tidak valid.';
+    }
+    if (kataSandi.length < minimalPanjangSandi) {
+      return 'Kata sandi minimal $minimalPanjangSandi karakter.';
+    }
+
+    final usernameAda = _daftarPengguna.any(
+      (p) => p.username.toLowerCase() == nama.toLowerCase(),
+    );
+    if (usernameAda) {
+      return 'Username "$nama" sudah digunakan.';
+    }
+
+    final emailAda = _daftarPengguna.any(
+      (p) => p.email.toLowerCase() == surel,
+    );
+    if (emailAda) {
+      return 'Email "$surel" sudah terdaftar.';
+    }
+
+    final penggunaBaru = Member(
+      id: idBaru('u'),
+      username: nama,
+      email: surel,
+      reputasiAwal: 0,
+    );
+    _daftarPengguna.add(penggunaBaru);
+    _kataSandi[penggunaBaru.id] = kataSandi;
+    _penggunaAktif = penggunaBaru;
+    return null;
   }
 
   Subforum? cariSubforum(String id) {

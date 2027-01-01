@@ -1,10 +1,19 @@
+// ============================================================
+// FILE: lib/screens/login_screen.dart
+// Halaman Masuk & Daftar Akun bergaya bersih & editorial
+// ============================================================
+
 import 'package:flutter/material.dart';
 
+import '../models/pengguna.dart';
 import '../services/forum_service.dart';
 import '../tema.dart';
+import '../widgets/tombol_tema.dart';
 import 'daftar_subforum_screen.dart';
 
-/// Login demo (tanpa server). Semua akun contoh memakai kata sandi yang sama.
+enum _ModeAuth { masuk, daftar }
+
+/// Halaman Masuk & Daftar akun baru.
 class LoginScreen extends StatefulWidget {
   final ForumService service;
 
@@ -15,31 +24,26 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  static const _sandiDemo = '123456';
   final _namaC = TextEditingController();
+  final _emailC = TextEditingController();
   final _sandiC = TextEditingController();
+  final _konfirmasiSandiC = TextEditingController();
+
+  _ModeAuth _mode = _ModeAuth.masuk;
   String? _galat;
-  bool _sembunyi = true;
+  bool _sembunyiSandi = true;
+  bool _sembunyiKonfirmasi = true;
 
   @override
   void dispose() {
     _namaC.dispose();
+    _emailC.dispose();
     _sandiC.dispose();
+    _konfirmasiSandiC.dispose();
     super.dispose();
   }
 
-  void _masuk() {
-    final nama = _namaC.text.trim().toLowerCase();
-    final cocok = widget.service.daftarPengguna.where(
-      (p) => p.username.toLowerCase() == nama || p.email.toLowerCase() == nama,
-    );
-
-    if (cocok.isEmpty || _sandiC.text != _sandiDemo) {
-      setState(() => _galat = 'Username atau kata sandi salah.');
-      return;
-    }
-
-    widget.service.gantiPengguna(cocok.first);
+  void _keBeranda() {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) => DaftarSubforumScreen(service: widget.service),
@@ -47,119 +51,334 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  InputDecoration _hias(String label, IconData ikon) => InputDecoration(
-        labelText: label,
-        prefixIcon: Icon(ikon),
-        filled: true,
-        fillColor: warnaLatar,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
-        ),
-      );
+  void _gantiMode(_ModeAuth modeBaru) {
+    if (_mode == modeBaru) return;
+    setState(() {
+      _mode = modeBaru;
+      _galat = null;
+    });
+  }
 
-  Widget _header() => Container(
-        width: double.infinity,
-        height: 300,
-        decoration: const BoxDecoration(
-          color: warnaTinta,
-          borderRadius: BorderRadius.vertical(bottom: Radius.circular(36)),
+  void _prosesMasuk() {
+    final galat = widget.service.masuk(_namaC.text, _sandiC.text);
+    if (galat != null) {
+      setState(() => _galat = galat);
+      return;
+    }
+    _keBeranda();
+  }
+
+  void _prosesDaftar() {
+    if (_sandiC.text != _konfirmasiSandiC.text) {
+      setState(() => _galat = 'Konfirmasi kata sandi tidak cocok.');
+      return;
+    }
+
+    final galat = widget.service.daftarAkun(
+      username: _namaC.text,
+      email: _emailC.text,
+      kataSandi: _sandiC.text,
+    );
+    if (galat != null) {
+      setState(() => _galat = galat);
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Akun ${widget.service.penggunaAktif.username} berhasil dibuat.',
         ),
-        child: const Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            CircleAvatar(
-              radius: 38,
-              backgroundColor: warnaAksen,
-              child: Icon(Icons.forum, size: 40, color: warnaTinta),
-            ),
-            SizedBox(height: 14),
-            Text(
-              'Kaskus Redesign',
-              style: TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
+      ),
+    );
+    _keBeranda();
+  }
+
+  void _masukDemo(Pengguna p) {
+    widget.service.gantiPengguna(p);
+    _keBeranda();
+  }
+
+  Widget _tabGaris(BuildContext context, _ModeAuth target, String label) {
+    final c = context.kaskus;
+    final aktif = _mode == target;
+    return Expanded(
+      child: InkWell(
+        onTap: () => _gantiMode(target),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: aktif ? c.primer : c.garis,
+                width: aktif ? 2.2 : 1,
               ),
             ),
-            SizedBox(height: 4),
-            Text(
-              'Ngobrol, jual beli, dan berbagi',
-              style: TextStyle(color: Colors.white70),
+          ),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: aktif ? FontWeight.w600 : FontWeight.w500,
+              color: aktif ? c.primer : c.teksSekunder,
             ),
-            SizedBox(height: 30),
-          ],
+          ),
         ),
-      );
+      ),
+    );
+  }
 
-  Widget _form() => Container(
-        margin: const EdgeInsets.symmetric(horizontal: 20),
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x1F000000),
-              blurRadius: 24,
-              offset: Offset(0, 8),
+  Widget _kotakGalat(BuildContext context, String pesan) {
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      decoration: BoxDecoration(
+        color: warnaBata.withAlpha(context.modeGelap ? 36 : 18),
+        borderRadius: BorderRadius.circular(radiusKecil),
+        border: Border.all(color: warnaBata.withAlpha(90)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.error_outline_rounded, size: 17, color: warnaBata),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              pesan,
+              style: const TextStyle(fontSize: 12.5, color: warnaBata),
             ),
-          ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _bagianDemoCepat(BuildContext context) {
+    final c = context.kaskus;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 20),
+        Divider(color: c.garis),
+        const SizedBox(height: 12),
+        Text(
+          'Masuk cepat (akun demo)',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: c.teksSekunder,
+          ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
           children: [
-            TextField(
-              controller: _namaC,
-              textInputAction: TextInputAction.next,
-              decoration: _hias('Username atau email', Icons.person_outline),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _sandiC,
-              obscureText: _sembunyi,
-              onSubmitted: (_) => _masuk(),
-              decoration: _hias('Kata sandi', Icons.lock_outline).copyWith(
-                errorText: _galat,
-                suffixIcon: IconButton(
-                  icon: Icon(
-                    _sembunyi ? Icons.visibility_off : Icons.visibility,
+            for (final p in widget.service.daftarPengguna)
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
                   ),
-                  onPressed: () => setState(() => _sembunyi = !_sembunyi),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  textStyle: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
+                onPressed: () => _masukDemo(p),
+                child: Text('${p.username} · ${p.labelPeran()}'),
               ),
-            ),
-            const SizedBox(height: 20),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: warnaAksen,
-                foregroundColor: warnaTinta,
-                minimumSize: const Size.fromHeight(52),
-                textStyle: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              onPressed: _masuk,
-              child: const Text('Masuk'),
-            ),
           ],
         ),
-      );
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final c = context.kaskus;
+    final sedangDaftar = _mode == _ModeAuth.daftar;
+
     return Scaffold(
-      body: SingleChildScrollView(
+      body: SafeArea(
         child: Column(
           children: [
-            _header(),
-            // Kartu form sedikit menimpa header.
-            Transform.translate(
-              offset: const Offset(0, -36),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 440),
-                child: _form(),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              child: Row(
+                children: [
+                  logoKataKaskus(ukuran: 22),
+                  const Spacer(),
+                  const TombolModeTema(),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 400),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          sedangDaftar
+                              ? 'Buat akun Kaskus'
+                              : 'Masuk ke Kaskus',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.3,
+                            color: c.teksUtama,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          sedangDaftar
+                              ? 'Gabung diskusi, jual beli, dan komunitas favoritmu.'
+                              : 'Lanjutkan baca thread dan diskusi komunitasmu.',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            color: c.teksSekunder,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Container(
+                          decoration: dekorasiKartu(context),
+                          padding: const EdgeInsets.fromLTRB(20, 6, 20, 20),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                children: [
+                                  _tabGaris(context, _ModeAuth.masuk, 'Masuk'),
+                                  _tabGaris(
+                                    context,
+                                    _ModeAuth.daftar,
+                                    'Daftar',
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 18),
+                              TextField(
+                                controller: _namaC,
+                                textInputAction: TextInputAction.next,
+                                onChanged: sedangDaftar
+                                    ? (_) => setState(() {})
+                                    : null,
+                                decoration: InputDecoration(
+                                  labelText: sedangDaftar
+                                      ? 'Username (min. ${ForumService.minimalPanjangUsername} karakter)'
+                                      : 'Username atau email',
+                                  hintText: sedangDaftar
+                                      ? 'contoh: budi_kaskuser_aktif'
+                                      : 'febiano atau febiano@gmail.com',
+                                  helperText: sedangDaftar
+                                      ? '${_namaC.text.trim().length}/${ForumService.minimalPanjangUsername} karakter, tanpa spasi'
+                                      : null,
+                                ),
+                              ),
+                              if (sedangDaftar) ...[
+                                const SizedBox(height: 12),
+                                TextField(
+                                  controller: _emailC,
+                                  keyboardType: TextInputType.emailAddress,
+                                  textInputAction: TextInputAction.next,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Email',
+                                    hintText: 'nama@gmail.com',
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: 12),
+                              TextField(
+                                controller: _sandiC,
+                                obscureText: _sembunyiSandi,
+                                textInputAction: sedangDaftar
+                                    ? TextInputAction.next
+                                    : TextInputAction.done,
+                                onChanged: sedangDaftar
+                                    ? (_) => setState(() {})
+                                    : null,
+                                onSubmitted: (_) {
+                                  if (!sedangDaftar) _prosesMasuk();
+                                },
+                                decoration: InputDecoration(
+                                  labelText: sedangDaftar
+                                      ? 'Kata sandi (min. ${ForumService.minimalPanjangSandi} karakter)'
+                                      : 'Kata sandi',
+                                  helperText: sedangDaftar
+                                      ? '${_sandiC.text.length}/${ForumService.minimalPanjangSandi} karakter'
+                                      : null,
+                                  suffixIcon: IconButton(
+                                    icon: Icon(
+                                      _sembunyiSandi
+                                          ? Icons.visibility_off_outlined
+                                          : Icons.visibility_outlined,
+                                      size: 20,
+                                    ),
+                                    onPressed: () => setState(
+                                      () => _sembunyiSandi = !_sembunyiSandi,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              if (sedangDaftar) ...[
+                                const SizedBox(height: 12),
+                                TextField(
+                                  controller: _konfirmasiSandiC,
+                                  obscureText: _sembunyiKonfirmasi,
+                                  textInputAction: TextInputAction.done,
+                                  onSubmitted: (_) => _prosesDaftar(),
+                                  decoration: InputDecoration(
+                                    labelText: 'Konfirmasi kata sandi',
+                                    suffixIcon: IconButton(
+                                      icon: Icon(
+                                        _sembunyiKonfirmasi
+                                            ? Icons.visibility_off_outlined
+                                            : Icons.visibility_outlined,
+                                        size: 20,
+                                      ),
+                                      onPressed: () => setState(
+                                        () => _sembunyiKonfirmasi =
+                                            !_sembunyiKonfirmasi,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              if (_galat != null) _kotakGalat(context, _galat!),
+                              const SizedBox(height: 18),
+                              FilledButton(
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: warnaOranyeKaskus,
+                                  foregroundColor: Colors.white,
+                                  minimumSize: const Size.fromHeight(46),
+                                  textStyle: const TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                onPressed:
+                                    sedangDaftar ? _prosesDaftar : _prosesMasuk,
+                                child: Text(
+                                  sedangDaftar ? 'Daftar & Masuk' : 'Masuk',
+                                ),
+                              ),
+                              if (!sedangDaftar) _bagianDemoCepat(context),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
           ],

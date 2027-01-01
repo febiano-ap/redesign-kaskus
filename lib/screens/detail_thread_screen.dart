@@ -7,8 +7,8 @@ import 'package:flutter/material.dart';
 import '../models/balasan.dart';
 import '../models/subforum.dart';
 import '../models/thread.dart';
-import '../services/forum_service.dart';
 import '../services/format.dart';
+import '../services/forum_service.dart';
 import '../tema.dart';
 import '../widgets/avatar_pengguna.dart';
 import '../widgets/kartu_balasan.dart';
@@ -79,7 +79,8 @@ class _DetailThreadScreenState extends State<DetailThreadScreen> {
   }
 
   /// Info tambahan yang berbeda untuk tiap jenis thread.
-  Widget _infoJenis() {
+  Widget _infoJenis(BuildContext context) {
+    final c = context.kaskus;
     final t = widget.thread;
     final List<String> baris;
     if (t is ThreadJualBeli) {
@@ -97,71 +98,84 @@ class _DetailThreadScreenState extends State<DetailThreadScreen> {
     }
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: warnaGaris),
-      ),
+      padding: const EdgeInsets.all(14),
+      decoration: dekorasiKartu(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [for (final b in baris) Text(b)],
+        children: [
+          for (final b in baris)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Text(b, style: TextStyle(color: c.teksUtama)),
+            ),
+        ],
       ),
     );
   }
 
-  Widget _kotakBalas(Balasan? dikutip) {
+  Widget _kotakBalas(BuildContext context, Balasan? dikutip) {
+    final c = context.kaskus;
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: warnaGaris)),
+      decoration: BoxDecoration(
+        color: c.permukaan,
+        border: Border(top: BorderSide(color: c.garis)),
       ),
       child: SafeArea(
         top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (dikutip != null)
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Mengutip ${dikutip.penulis.username}',
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Batal kutip',
-                    icon: const Icon(Icons.close, size: 18),
-                    onPressed: () => setState(() => _dikutip = null),
-                  ),
-                ],
-              ),
-            Row(
+        child: Align(
+          alignment: Alignment.center,
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 820),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Expanded(
-                  child: TextField(
-                    controller: _balasC,
-                    minLines: 1,
-                    maxLines: 3,
-                    decoration: InputDecoration(
-                      hintText:
-                          'Balas sebagai ${widget.service.penggunaAktif.username}',
-                      border: const OutlineInputBorder(),
-                      isDense: true,
-                    ),
+                if (dikutip != null)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Mengutip ${dikutip.penulis.username}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: c.primer,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Batal kutip',
+                        icon: const Icon(Icons.close, size: 18),
+                        onPressed: () => setState(() => _dikutip = null),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(width: 8),
-                IconButton(
-                  tooltip: 'Kirim balasan',
-                  icon: const Icon(Icons.send),
-                  onPressed: _kirim,
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _balasC,
+                        minLines: 1,
+                        maxLines: 3,
+                        decoration: InputDecoration(
+                          hintText:
+                              'Balas sebagai ${widget.service.penggunaAktif.username}',
+                          isDense: true,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton(
+                      tooltip: 'Kirim balasan',
+                      icon: Icon(Icons.send, color: c.primer),
+                      onPressed: _kirim,
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -169,6 +183,7 @@ class _DetailThreadScreenState extends State<DetailThreadScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.kaskus;
     final service = widget.service;
     final thread = widget.thread;
 
@@ -187,52 +202,74 @@ class _DetailThreadScreenState extends State<DetailThreadScreen> {
       body: Column(
         children: [
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                Text(
-                  thread.judul,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 820),
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
                   children: [
-                    AvatarPengguna(pengguna: thread.penulis, radius: 14),
-                    Text(thread.penulis.username),
-                    LencanaPeran(pengguna: thread.penulis),
                     Text(
-                      formatWaktu(thread.waktuBuat),
-                      style: const TextStyle(fontSize: 12, color: Colors.black54),
+                      thread.judul,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: c.teksUtama,
+                      ),
                     ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        AvatarPengguna(pengguna: thread.penulis, radius: 14),
+                        Text(
+                          thread.penulis.username,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: c.teksUtama,
+                          ),
+                        ),
+                        LencanaPeran(pengguna: thread.penulis),
+                        Text(
+                          formatWaktu(thread.waktuBuat),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: c.teksSekunder,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    _infoJenis(context),
+                    const SizedBox(height: 20),
+                    Text(
+                      'Balasan (${thread.jumlahBalasan})',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: c.teksUtama,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    if (thread.balasan.isEmpty)
+                      Text(
+                        'Belum ada balasan.',
+                        style: TextStyle(color: c.teksSekunder),
+                      ),
+                    for (final b in thread.balasan)
+                      KartuBalasan(
+                        balasan: b,
+                        onCendol: () => _cendol(b),
+                        onKutip: () => setState(() => _dikutip = b),
+                      ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                _infoJenis(),
-                const SizedBox(height: 20),
-                Text(
-                  'Balasan (${thread.jumlahBalasan})',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                if (thread.balasan.isEmpty) const Text('Belum ada balasan.'),
-                for (final b in thread.balasan)
-                  KartuBalasan(
-                    balasan: b,
-                    onCendol: () => _cendol(b),
-                    onKutip: () => setState(() => _dikutip = b),
-                  ),
-              ],
+              ),
             ),
           ),
-          _kotakBalas(_dikutip),
+          _kotakBalas(context, _dikutip),
         ],
       ),
     );
